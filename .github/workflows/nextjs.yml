@@ -33,17 +33,13 @@ jobs:
           node-version: "22"
           cache: "pnpm"
 
-      - name: Setup Pages
-        uses: actions/configure-pages@v5
-
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
       - name: Build with Next.js
-        env:
-          NEXT_PUBLIC_BASE_PATH: /CronStudio
         run: |
           pnpm build
+          cp CNAME ./out/CNAME
           touch ./out/.nojekyll
 
       - name: Upload artifact
