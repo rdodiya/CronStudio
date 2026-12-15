@@ -26,24 +26,24 @@ function CronWorkbench() {
     <div className="min-h-screen flex flex-col bg-background text-foreground selection:bg-primary selection:text-primary-foreground font-sans">
       {/* Top Running Header / Brand Bar */}
       <header className="w-full bg-card border-b-2 border-border sticky top-0 z-50">
-        <div className="max-w-[1720px] mx-auto px-4 lg:px-6 h-14 flex items-center justify-between gap-4">
+        <div className="max-w-[1720px] mx-auto px-3 sm:px-4 lg:px-6 h-14 flex items-center justify-between gap-2 sm:gap-4">
           {/* Left Brand & Navigation back to Landing Page */}
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <Link
               href="/"
               data-testid="back-to-landing-btn"
-              className="flex items-center gap-1.5 px-2.5 py-1 bg-paper hover:bg-muted border-2 border-border font-mono text-xs font-bold text-foreground shadow-[2px_2px_0px_var(--border)] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none transition-none"
+              className="flex items-center gap-1.5 px-2.5 py-1 bg-paper hover:bg-muted border-2 border-border font-mono text-xs font-bold text-foreground shadow-[2px_2px_0px_var(--border)] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none transition-none shrink-0"
               title="Return to Product Landing Page"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">LANDING_PAGE</span>
             </Link>
 
-            <div className="h-9 px-2.5 bg-primary text-primary-foreground border-2 border-border flex items-center gap-1.5 shadow-[2px_2px_0px_var(--border)]">
+            <div className="h-9 px-2 sm:px-2.5 bg-primary text-primary-foreground border-2 border-border flex items-center gap-1.5 shadow-[2px_2px_0px_var(--border)] shrink-0">
               <Terminal className="w-4 h-4" />
               <span className="font-mono font-black text-sm tracking-tight">CRON_STUDIO</span>
             </div>
-            <span className="font-mono text-[11px] font-black px-2 py-0.5 bg-foreground text-background">
+            <span className="hidden sm:inline-block font-mono text-[11px] font-black px-2 py-0.5 bg-foreground text-background">
               WORKBENCH
             </span>
             <span className="hidden lg:inline-block font-mono text-[11px] font-bold text-muted-foreground pl-2 border-l-2 border-border">
@@ -52,7 +52,7 @@ function CronWorkbench() {
           </div>
 
           {/* Right Meta Tools */}
-          <div className="flex items-center gap-2 sm:gap-3">
+          <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
             <div className="hidden xl:flex items-center gap-1.5 px-2.5 py-1 bg-paper border-2 border-border shadow-[2px_2px_0px_var(--border)]">
               <Shield className="w-3.5 h-3.5 text-foreground" />
               <span className="font-mono text-[11px] font-bold text-foreground">

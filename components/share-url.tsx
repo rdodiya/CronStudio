@@ -42,17 +42,18 @@ export function ShareUrl() {
       data-testid="copy-share-link"
       onClick={handleShare}
       title="Copy shareable link with current configuration"
-      className="flex items-center gap-1.5 px-3 py-1 bg-card hover:bg-muted border-2 border-border font-mono text-xs font-black uppercase text-foreground shadow-[2px_2px_0px_var(--border)] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none transition-none"
+      aria-label={copied ? 'Link copied' : 'Copy shareable link'}
+      className="flex items-center gap-1.5 px-2 sm:px-3 py-1 bg-card hover:bg-muted border-2 border-border font-mono text-xs font-black uppercase text-foreground shadow-[2px_2px_0px_var(--border)] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none transition-none"
     >
       {copied ? (
         <>
           <Check className="w-3.5 h-3.5 text-signal-green" />
-          <span>LINK_COPIED!</span>
+          <span className="hidden sm:inline">LINK_COPIED!</span>
         </>
       ) : (
         <>
           <Share2 className="w-3.5 h-3.5" />
-          <span>SHARE_URL</span>
+          <span className="hidden sm:inline">SHARE_URL</span>
         </>
       )}
     </button>

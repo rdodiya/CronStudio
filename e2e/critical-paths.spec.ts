@@ -57,8 +57,25 @@ test.describe('Task 14: Critical E2E Workflows', () => {
     await expect(warnings.first()).toContainText('does not exist');
   });
 
-  test('copies export tabs and verifies output', async ({ page, context }) => {
-    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  test('copies export tabs and verifies output', async ({ page, context, browserName }) => {
+    if (browserName === 'chromium') {
+      await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    } else {
+      // Playwright does not support clipboard permissions in WebKit.
+      // Use an in-memory clipboard so the copy behavior is still verified.
+      await page.addInitScript(() => {
+        let value = '';
+        Object.defineProperty(navigator, 'clipboard', {
+          configurable: true,
+          value: {
+            writeText: async (text: string) => {
+              value = text;
+            },
+            readText: async () => value,
+          },
+        });
+      });
+    }
     await page.goto('/explain?expr=0+9+*+*+1-5&dialect=unix');
 
     const formats = ['kubernetes', 'github', 'vercel', 'eventbridge', 'cloudflare-toml'];
