@@ -4,7 +4,7 @@ import { SEO_EXPRESSIONS } from '@/lib/seo/expressions';
 export const dynamic = 'force-static';
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = 'https://cronstudio.dev';
+  const baseUrl = 'https://cronstudio.rdodiya.site';
 
   const landingPages = [
     '',

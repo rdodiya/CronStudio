@@ -1,7 +1,7 @@
 'use client';
 
-import React, { useState } from 'react';
-import { Copy, Check } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { Copy, Check, AlertCircle } from 'lucide-react';
 
 interface CopyButtonProps {
   text: string;
@@ -18,23 +18,33 @@ export function CopyButton({
   className,
   big,
 }: CopyButtonProps) {
-  const [copied, setCopied] = useState(false);
+  const [status, setStatus] = useState<'idle' | 'copied' | 'error'>('idle');
   const [announced, setAnnounced] = useState('');
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current) clearTimeout(timerRef.current);
+    };
+  }, []);
 
   const handleCopy = async () => {
+    if (timerRef.current) clearTimeout(timerRef.current);
     try {
-      if (typeof navigator !== 'undefined' && navigator.clipboard) {
-        await navigator.clipboard.writeText(text);
+      if (typeof navigator === 'undefined' || !navigator.clipboard?.writeText) {
+        throw new Error('Clipboard API unavailable');
       }
-      setCopied(true);
+      await navigator.clipboard.writeText(text);
+      setStatus('copied');
       setAnnounced(`Copied ${label}`);
-      setTimeout(() => {
-        setCopied(false);
-        setAnnounced('');
-      }, 2000);
     } catch {
-      // Fallback
+      setStatus('error');
+      setAnnounced(`Could not copy ${label}`);
     }
+    timerRef.current = setTimeout(() => {
+      setStatus('idle');
+      setAnnounced('');
+    }, 2000);
   };
 
   return (
@@ -43,23 +53,36 @@ export function CopyButton({
         type="button"
         data-testid={testId}
         onClick={handleCopy}
-        aria-label={copied ? 'Copied to clipboard' : `Copy ${label}`}
-        className={`inline-flex items-center gap-1.5 font-mono font-black uppercase border-2 border-border shadow-[2px_2px_0px_var(--border)] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none transition-none ${
+        aria-label={
+          status === 'copied'
+            ? 'Copied to clipboard'
+            : status === 'error'
+            ? 'Copy failed'
+            : `Copy ${label}`
+        }
+        className={`inline-flex items-center gap-1.5 font-mono font-semibold border-2 border-border shadow-[2px_2px_0px_var(--border)] bench-btn ${
           big ? 'px-3.5 py-1.5 text-sm' : 'px-2.5 py-1 text-xs'
         } ${
-          copied
+          status === 'copied'
             ? 'bg-primary text-primary-foreground'
+            : status === 'error'
+            ? 'bg-destructive text-destructive-foreground border-destructive'
             : 'bg-card text-foreground hover:bg-primary hover:text-primary-foreground'
         } ${className || ''}`}
       >
-        {copied ? (
+        {status === 'copied' ? (
           <>
-            <Check data-testid="copy-check" className="w-3.5 h-3.5" />
-            <span>COPIED!</span>
+            <Check data-testid="copy-check" className="w-3.5 h-3.5" strokeWidth={2} />
+            <span>Copied</span>
+          </>
+        ) : status === 'error' ? (
+          <>
+            <AlertCircle className="w-3.5 h-3.5" strokeWidth={2} />
+            <span>Copy failed</span>
           </>
         ) : (
           <>
-            <Copy className="w-3.5 h-3.5" />
+            <Copy className="w-3.5 h-3.5" strokeWidth={1.75} />
             <span>{label}</span>
           </>
         )}

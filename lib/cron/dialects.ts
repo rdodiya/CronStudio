@@ -19,7 +19,7 @@ export const DIALECTS: Record<Dialect, DialectMeta> = {
     label: 'Quartz Cron',
     family: 'quartz',
     utcOnly: false,
-    docUrl: 'http://www.quartz-scheduler.org/documentation/quartz-2.3.0/tutorials/crontrigger.html',
+    docUrl: 'https://www.quartz-scheduler.org/documentation/quartz-2.3.0/tutorials/crontrigger.html',
   },
   kubernetes: {
     label: 'Kubernetes CronJob',

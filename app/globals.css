@@ -4,7 +4,7 @@
 
 @layer base {
   :root {
-    /* Neo-brutalist light theme tokens */
+    /* Neo-brutalist drafting-paper light theme tokens */
     --background: #f4f3ef;
     --foreground: #09090b;
 
@@ -14,79 +14,92 @@
     --popover: #ffffff;
     --popover-foreground: #09090b;
 
-    /* Primary: Electric Lime */
+    /* Primary: Electric Lime (fill) + accessible dark olive-lime (text on light) */
     --primary: #ccff00;
     --primary-foreground: #09090b;
+    --primary-ink: #3f5d00;
 
-    /* Secondary: Safety Amber */
+    /* Secondary: Safety Amber (fill) + accessible dark amber (text on light) */
     --secondary: #facc15;
     --secondary-foreground: #09090b;
+    --secondary-ink: #7a4b00;
 
-    /* Tertiary: Terminal Cyan */
+    /* Tertiary: Terminal Cyan (fill) + accessible deep cyan (text on light) */
     --tertiary: #06b6d4;
     --tertiary-foreground: #09090b;
+    --tertiary-ink: #0e5a6d;
 
     --muted: #ebe8e0;
-    --muted-foreground: #52525b;
+    --muted-foreground: #4a4a52;
 
     --accent: #ebe8e0;
     --accent-foreground: #09090b;
 
-    --destructive: #f43f5e;
+    --destructive: #e11d48;
     --destructive-foreground: #ffffff;
 
     --border: #09090b;
     --input: #09090b;
-    --ring: #ccff00;
+    --ring: #3f5d00;
 
-    --paper: #f4f3ef;
-    --paper-dark: #ebe8e0;
+    --paper: #eeece6;
+    --paper-dark: #e4e1d8;
     --terminal-black: #09090b;
-    --signal-green: #00e575;
+    --signal-green: #15803d;
 
     --radius: 0px;
+
+    /* Motion tokens: single calibrated ease-out curve */
+    --ease-bench: cubic-bezier(0.16, 1, 0.3, 1);
+    --dur-press: 120ms;
+    --dur-state: 180ms;
+    --dur-enter: 340ms;
+    --dur-focal: 480ms;
   }
 
   .dark {
-    /* Neo-brutalist dark theme tokens */
-    --background: #0a0a0a;
-    --foreground: #f8f7f4;
+    /* Neo-brutalist instrument-chassis dark theme tokens */
+    --background: #0c0c0e;
+    --foreground: #f4f3ef;
 
-    --card: #141414;
-    --card-foreground: #f8f7f4;
+    --card: #151518;
+    --card-foreground: #f4f3ef;
 
-    --popover: #1a1a1a;
-    --popover-foreground: #f8f7f4;
+    --popover: #1b1b1f;
+    --popover-foreground: #f4f3ef;
 
     /* Primary: Electric Lime */
     --primary: #ccff00;
     --primary-foreground: #09090b;
+    --primary-ink: #ccff00;
 
     /* Secondary: Safety Amber */
     --secondary: #facc15;
     --secondary-foreground: #09090b;
+    --secondary-ink: #facc15;
 
     /* Tertiary: Terminal Cyan */
-    --tertiary: #06b6d4;
+    --tertiary: #22d3ee;
     --tertiary-foreground: #09090b;
+    --tertiary-ink: #22d3ee;
 
-    --muted: #1f1f1f;
-    --muted-foreground: #a1a1aa;
+    --muted: #202025;
+    --muted-foreground: #a5a5ae;
 
-    --accent: #262626;
-    --accent-foreground: #f8f7f4;
+    --accent: #27272d;
+    --accent-foreground: #f4f3ef;
 
     --destructive: #f43f5e;
-    --destructive-foreground: #ffffff;
+    --destructive-foreground: #09090b;
 
-    --border: #3f3f46;
-    --input: #3f3f46;
+    --border: #4a4a55;
+    --input: #4a4a55;
     --ring: #ccff00;
 
-    --paper: #141414;
-    --paper-dark: #1f1f1f;
-    --terminal-black: #000000;
-    --signal-green: #00e575;
+    --paper: #19191d;
+    --paper-dark: #101013;
+    --terminal-black: #050506;
+    --signal-green: #22c55e;
 
     --radius: 0px;
   }
@@ -96,14 +109,297 @@
   * {
     border-radius: 0px !important;
   }
+
+  html {
+    scroll-behavior: smooth;
+    scrollbar-color: var(--border) var(--paper-dark);
+    scrollbar-width: thin;
+  }
+
   body {
     background-color: var(--background);
     color: var(--foreground);
-    font-family: var(--font-geist-sans), 'Space Grotesk', system-ui, sans-serif;
+    font-family: var(--font-geist-sans), system-ui, sans-serif;
+    caret-color: var(--primary-ink);
+    text-underline-offset: 3px;
+  }
+
+  ::selection {
+    background-color: var(--primary);
+    color: var(--primary-foreground);
+  }
+
+  /* Clear keyboard focus rings across all interactive surfaces */
+  :is(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
   }
 }
 
-/* Custom crisp technical scrollbars */
+/* Tactile neo-brutalist mechanical control transitions */
+@layer components {
+  .bench-card {
+    transition:
+      background-color var(--dur-state) var(--ease-bench),
+      border-color var(--dur-state) var(--ease-bench);
+  }
+
+  .bench-btn {
+    transition:
+      transform var(--dur-press) var(--ease-bench),
+      box-shadow var(--dur-press) var(--ease-bench),
+      background-color var(--dur-state) var(--ease-bench),
+      color var(--dur-state) var(--ease-bench),
+      border-color var(--dur-state) var(--ease-bench);
+  }
+
+  .bench-btn:hover:not(:disabled) {
+    transform: translate(-1px, -1px);
+  }
+
+  .bench-btn:active:not(:disabled) {
+    transform: translate(1px, 1px);
+    box-shadow: none;
+  }
+
+  /* Panel / tab swap cross-fade */
+  .bench-panel-enter {
+    opacity: 1;
+  }
+
+  /* Staggered landing entrance (always visible by default if reduced motion or no-JS) */
+  .bench-enter {
+    opacity: 1;
+  }
+
+  /* Timeline tick bar entrance from baseline */
+  .bench-bar {
+    transform-box: fill-box;
+    transform-origin: center bottom;
+  }
+
+  /* Calendar active cell highlight */
+  .bench-cell {
+    transition:
+      background-color var(--dur-state) var(--ease-bench),
+      color var(--dur-state) var(--ease-bench),
+      border-color var(--dur-state) var(--ease-bench);
+  }
+
+  /* Status indicator subtle rail transition */
+  .bench-row {
+    transition: background-color var(--dur-press) var(--ease-bench);
+  }
+
+  /* Scroll progress rail across top edge of viewport */
+  .bench-scroll-rail {
+    transform-origin: left center;
+    transform: scaleX(var(--scroll-progress, 0));
+    will-change: transform;
+  }
+
+  /* Floating scroll up/down dock */
+  .bench-scroll-btn {
+    transition:
+      opacity var(--dur-state) var(--ease-bench),
+      transform var(--dur-state) var(--ease-bench),
+      background-color var(--dur-state) var(--ease-bench),
+      box-shadow var(--dur-press) var(--ease-bench);
+  }
+
+  /* Neutral skeleton placeholder blocks */
+  .bench-skeleton {
+    background-color: var(--paper-dark);
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Stepped logic-analyzer loader bars */
+  .bench-loader-bar {
+    opacity: 0.35;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+
+  @keyframes benchFadeRise {
+    from {
+      opacity: 0.96;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes benchPanelSwap {
+    from {
+      opacity: 0.25;
+      transform: translateY(5px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes benchBarRise {
+    from {
+      opacity: 0;
+      transform: scaleY(0);
+    }
+    to {
+      opacity: 1;
+      transform: scaleY(1);
+    }
+  }
+
+  @keyframes benchCellPop {
+    from {
+      opacity: 0.4;
+      transform: scale(0.95);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  @keyframes benchBannerSlide {
+    from {
+      opacity: 0;
+      transform: translateY(-6px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes benchSkeletonSweep {
+    0% {
+      transform: translateX(-100%);
+    }
+    100% {
+      transform: translateX(100%);
+    }
+  }
+
+  @keyframes benchLoaderStep {
+    0%, 100% {
+      opacity: 0.25;
+      transform: scaleY(0.55);
+    }
+    40% {
+      opacity: 1;
+      transform: scaleY(1);
+    }
+  }
+
+  @keyframes benchScrollProgress {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+
+  @keyframes benchScrollEntryExit {
+    entry 0% {
+      opacity: 0.55;
+      transform: translateY(18px) scale(0.99);
+    }
+    entry 100%,
+    exit 0% {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+    exit 100% {
+      opacity: 0.55;
+      transform: translateY(-14px) scale(0.99);
+    }
+  }
+
+  .bench-enter {
+    animation: benchFadeRise var(--dur-focal) var(--ease-bench) both;
+    animation-delay: calc(var(--stagger, 0) * 55ms);
+  }
+
+  .bench-panel-enter {
+    animation: benchPanelSwap var(--dur-enter) var(--ease-bench) both;
+  }
+
+  .bench-bar {
+    animation: benchBarRise 280ms var(--ease-bench) both;
+    animation-delay: calc(min(var(--bar-i, 0), 16) * 14ms);
+  }
+
+  .bench-cell-active {
+    animation: benchCellPop 240ms var(--ease-bench) both;
+    animation-delay: calc(min(var(--cell-i, 0), 12) * 14ms);
+  }
+
+  .bench-banner-enter {
+    animation: benchBannerSlide var(--dur-enter) var(--ease-bench) both;
+  }
+
+  .bench-skeleton::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      color-mix(in srgb, var(--foreground) 8%, transparent) 50%,
+      transparent 100%
+    );
+    animation: benchSkeletonSweep 1.15s var(--ease-bench) infinite;
+  }
+
+  .bench-loader-bar {
+    transform-origin: center bottom;
+    animation: benchLoaderStep 900ms var(--ease-bench) infinite;
+    animation-delay: calc(var(--step-i, 0) * 100ms);
+  }
+
+  /* Native scroll progress rail */
+  @supports (animation-timeline: scroll()) {
+    .bench-scroll-rail {
+      animation: benchScrollProgress linear both;
+      animation-timeline: scroll(root block);
+    }
+  }
+
+  /* Bidirectional scroll-up & scroll-down entry/exit motion */
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    .bench-scroll-reveal {
+      animation: benchScrollEntryExit linear both;
+      animation-timeline: view(block);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .bench-btn:hover:not(:disabled),
+  .bench-btn:active:not(:disabled) {
+    transform: none;
+  }
+
+  .bench-loader-bar {
+    opacity: 0.9;
+  }
+}
+
+/* Crisp technical scrollbars */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;

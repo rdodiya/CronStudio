@@ -29,6 +29,19 @@ export function parseEventBridge(input: string): ParseResult {
     };
   }
 
+  if (trimmed.length > 500) {
+    return {
+      ok: false,
+      issues: [
+        {
+          field: 'expression',
+          message: 'Expression exceeds maximum length of 500 characters',
+          severity: 'error',
+        },
+      ],
+    };
+  }
+
   // 1. Check for rate(...) expression
   if (trimmed.toLowerCase().startsWith('rate(') && trimmed.endsWith(')')) {
     const content = trimmed.slice(5, -1).trim();

@@ -1,8 +1,9 @@
 'use client';
 
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useTransition } from 'react';
 import { useCron } from '@/hooks/useCron';
 import { dayMatches } from '@/lib/cron/index';
+import { BenchLoader } from './bench-loader';
 import { Calendar as CalendarIcon, ChevronLeft, ChevronRight } from 'lucide-react';
 
 export function weekStartDefault(locale: string): 1 | 7 {
@@ -26,11 +27,11 @@ export function weekStartDefault(locale: string): 1 | 7 {
 
 export function monthGrid(
   year: number,
-  month: number, // 1-12
+  month: number,
   weekStart: 1 | 7
 ): { date: Date | null }[][] {
   const daysInMonth = new Date(Date.UTC(year, month, 0)).getUTCDate();
-  const firstDayJsDow = new Date(Date.UTC(year, month - 1, 1)).getUTCDay(); // 0=Sun..6=Sat
+  const firstDayJsDow = new Date(Date.UTC(year, month - 1, 1)).getUTCDay();
 
   const startOffset = weekStart === 7 ? firstDayJsDow : (firstDayJsDow + 6) % 7;
 
@@ -60,22 +61,24 @@ export function monthGrid(
 }
 
 const MONTH_NAMES = [
-  'JANUARY',
-  'FEBRUARY',
-  'MARCH',
-  'APRIL',
-  'MAY',
-  'JUNE',
-  'JULY',
-  'AUGUST',
-  'SEPTEMBER',
-  'OCTOBER',
-  'NOVEMBER',
-  'DECEMBER',
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
 ];
 
 export function Calendar() {
-  const { state, liveParse } = useCron();
+  const { state, liveParse, pending } = useCron();
+  const [isTransitioning, startTransition] = useTransition();
+  const isBusy = pending || isTransitioning;
 
   const referenceDate = useMemo(() => {
     if (state.nowOverride) {
@@ -106,26 +109,29 @@ export function Calendar() {
   }, [currentYear, currentMonth, weekStart]);
 
   const prevMonth = () => {
-    if (currentMonth === 1) {
-      setCurrentMonth(12);
-      setCurrentYear((y) => y - 1);
-    } else {
-      setCurrentMonth((m) => m - 1);
-    }
+    startTransition(() => {
+      if (currentMonth === 1) {
+        setCurrentMonth(12);
+        setCurrentYear((y) => y - 1);
+      } else {
+        setCurrentMonth((m) => m - 1);
+      }
+    });
   };
 
   const nextMonth = () => {
-    if (currentMonth === 12) {
-      setCurrentMonth(1);
-      setCurrentYear((y) => y + 1);
-    } else {
-      setCurrentMonth((m) => m + 1);
-    }
+    startTransition(() => {
+      if (currentMonth === 12) {
+        setCurrentMonth(1);
+        setCurrentYear((y) => y + 1);
+      } else {
+        setCurrentMonth((m) => m + 1);
+      }
+    });
   };
 
   const schedule = liveParse.ok && 'schedule' in liveParse ? liveParse.schedule : null;
 
-  // Active days count in this month
   const activeDaysCount = useMemo(() => {
     if (!schedule) return 0;
     const daysInMonth = new Date(Date.UTC(currentYear, currentMonth, 0)).getUTCDate();
@@ -140,69 +146,76 @@ export function Calendar() {
 
   const weekdayHeaders =
     weekStart === 7
-      ? ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT']
-      : ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
+      ? ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+      : ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+
+  let activeIdx = 0;
 
   return (
     <div className="flex flex-col border-2 border-border bg-card shadow-[4px_4px_0px_var(--border)]">
       {/* Header */}
       <div className="p-3 border-b-2 border-border bg-paper flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <CalendarIcon className="w-4 h-4 text-foreground" />
-          <h2 className="font-mono text-xs font-black uppercase tracking-wider text-foreground">
-            MONTHLY CALENDAR MATRIX // {MONTH_NAMES[currentMonth - 1]} {currentYear}
+          <CalendarIcon className="w-4 h-4 text-foreground" strokeWidth={1.75} />
+          <h2 className="font-mono text-xs font-bold text-foreground">
+            {MONTH_NAMES[currentMonth - 1]} {currentYear}
           </h2>
         </div>
 
         <div className="flex items-center gap-2 font-mono">
-          <span className="text-[10px] font-black uppercase bg-primary text-primary-foreground px-2 py-0.5 border-2 border-border shadow-[1px_1px_0px_var(--border)]">
-            {activeDaysCount} TRIGGER DAYS
+          <span className="text-[11px] font-semibold bg-primary text-primary-foreground px-2 py-0.5 border border-border tabular-nums">
+            {activeDaysCount} active {activeDaysCount === 1 ? 'day' : 'days'}
           </span>
 
           <div className="flex items-center border-2 border-border bg-card">
             <button
               type="button"
               onClick={prevMonth}
-              aria-label="Previous Month"
-              className="p-1 hover:bg-muted border-r-2 border-border active:translate-x-[1px] active:translate-y-[1px]"
+              aria-label="Previous month"
+              className="p-1.5 hover:bg-muted border-r-2 border-border bench-btn"
             >
-              <ChevronLeft className="w-3.5 h-3.5" />
+              <ChevronLeft className="w-3.5 h-3.5" strokeWidth={2} />
             </button>
             <button
               type="button"
               onClick={nextMonth}
-              aria-label="Next Month"
-              className="p-1 hover:bg-muted active:translate-x-[1px] active:translate-y-[1px]"
+              aria-label="Next month"
+              className="p-1.5 hover:bg-muted bench-btn"
             >
-              <ChevronRight className="w-3.5 h-3.5" />
+              <ChevronRight className="w-3.5 h-3.5" strokeWidth={2} />
             </button>
           </div>
         </div>
       </div>
 
-      <div className="p-4 font-mono">
-        {/* 7-Column Grid Matrix with solid keylines */}
-        <div className="grid grid-cols-7 border-t-2 border-l-2 border-border bg-paper-dark">
-          {/* Header Row */}
+      <div className="relative p-4 font-mono">
+        {isBusy && (
+          <div className="absolute inset-0 z-10 flex items-center justify-center bg-card/70">
+            <BenchLoader label="Updating matrix" compact />
+          </div>
+        )}
+        <div
+          key={`${currentYear}-${currentMonth}-${state.expr}`}
+          className="grid grid-cols-7 border-t-2 border-l-2 border-border bg-paper-dark"
+        >
           {weekdayHeaders.map((day, idx) => (
             <div
               key={idx}
-              className={`p-1.5 text-center text-[10px] font-black uppercase bg-card border-r-2 border-b-2 border-border ${
-                day === 'SUN' || day === 'SAT' ? 'text-muted-foreground' : 'text-foreground'
+              className={`p-1.5 text-center text-[11px] font-semibold bg-card border-r-2 border-b-2 border-border ${
+                day === 'Sun' || day === 'Sat' ? 'text-muted-foreground' : 'text-foreground'
               }`}
             >
               {day}
             </div>
           ))}
 
-          {/* Grid Cells */}
           {grid.map((row, rIdx) =>
             row.map((cell, cIdx) => {
               if (!cell.date) {
                 return (
                   <div
                     key={`${rIdx}-${cIdx}`}
-                    className="p-1.5 min-h-[46px] bg-paper-dark border-r-2 border-b-2 border-border opacity-30"
+                    className="p-1.5 min-h-[48px] bg-paper-dark border-r-2 border-b-2 border-border opacity-40"
                   />
                 );
               }
@@ -211,27 +224,31 @@ export function Calendar() {
               const cellMonth = cell.date.getUTCMonth() + 1;
               const cellYear = cell.date.getUTCFullYear();
               const isMatch = schedule ? dayMatches(schedule, cellYear, cellMonth, dayNum) : false;
+              const idxForStagger = isMatch ? activeIdx++ : 0;
 
               return (
                 <div
                   key={`${rIdx}-${cIdx}`}
                   data-testid={isMatch ? 'calendar-active-day' : undefined}
-                  className={`p-1.5 min-h-[46px] border-r-2 border-b-2 border-border flex flex-col justify-between transition-none ${
+                  style={
                     isMatch
-                      ? 'bg-primary text-primary-foreground font-black'
+                      ? ({ '--cell-i': idxForStagger } as React.CSSProperties)
+                      : undefined
+                  }
+                  className={`bench-cell p-1.5 min-h-[48px] border-r-2 border-b-2 border-border flex flex-col justify-between ${
+                    isMatch
+                      ? 'bench-cell-active bg-primary text-primary-foreground font-bold'
                       : 'bg-card text-muted-foreground hover:bg-paper'
                   }`}
                 >
-                  <span className="text-xs font-black leading-none">{dayNum}</span>
-                  <span
-                    className={`text-[8px] font-black uppercase px-1 py-0.2 self-start border ${
-                      isMatch
-                        ? 'bg-foreground text-background border-foreground'
-                        : 'text-muted-foreground/60 border-transparent'
-                    }`}
-                  >
-                    {isMatch ? 'ACTIVE' : 'OFF'}
+                  <span className="text-xs font-bold leading-none tabular-nums">
+                    {dayNum}
                   </span>
+                  {isMatch && (
+                    <span className="text-[9px] font-bold bg-foreground text-background px-1 self-start">
+                      On
+                    </span>
+                  )}
                 </div>
               );
             })

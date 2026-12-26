@@ -207,4 +207,27 @@ describe('Task 9: Exporters', () => {
     });
     expect(resExp.text).toBe(expUnix.summary);
   });
+
+  it('escapes quotes, newlines, and invalid timezones in generated manifests', () => {
+    const k8s = exportAs('kubernetes', {
+      expr: '0 9 * * "1-5"\nmalicious: true',
+      dialect: 'unix',
+      tz: 'UTC"\ninjected: true',
+      schedule: pUnix.schedule,
+      explanation: expUnix,
+    });
+    expect(k8s.text).toContain('schedule: "0 9 * * \\"1-5\\"malicious: true"');
+    expect(k8s.text).toContain('timeZone: "UTC"');
+    expect(k8s.warnings.some((w) => w.includes('sanitized'))).toBe(true);
+
+    const gh = exportAs('github', {
+      expr: "0 9 * * 1-5'\nrun: whoami",
+      dialect: 'unix',
+      tz: 'UTC',
+      schedule: pUnix.schedule,
+      explanation: expUnix,
+    });
+    expect(gh.text).toContain("- cron: '0 9 * * 1-5''run: whoami'");
+    expect(gh.text).toContain('permissions:\n      contents: read');
+  });
 });

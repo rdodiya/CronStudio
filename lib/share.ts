@@ -14,6 +14,11 @@ const VALID_FORMATS: ExportFormat[] = [
   'explanation',
 ];
 
+const CONTROL_CHARS_RE = /[\u0000-\u001f\u007f]/;
+const MAX_EXPR_LENGTH = 200;
+const MAX_NOW_LENGTH = 64;
+const MAX_TZ_LENGTH = 64;
+
 export interface ShareState {
   expr?: string;
   dialect?: Dialect;
@@ -21,6 +26,14 @@ export interface ShareState {
   now?: string;
   format?: ExportFormat;
   loaded: boolean;
+}
+
+export function isValidNowOverride(value: string): boolean {
+  if (!value || value.length > MAX_NOW_LENGTH || CONTROL_CHARS_RE.test(value)) {
+    return false;
+  }
+  const ts = Date.parse(value);
+  return Number.isFinite(ts);
 }
 
 export function parseShareParams(search: string): ShareState {
@@ -32,27 +45,40 @@ export function parseShareParams(search: string): ShareState {
     let loaded = false;
 
     const rawExpr = params.get('expr');
-    if (rawExpr && rawExpr.trim().length > 0 && rawExpr.length <= 200) {
+    if (
+      rawExpr &&
+      rawExpr.trim().length > 0 &&
+      rawExpr.length <= MAX_EXPR_LENGTH &&
+      !CONTROL_CHARS_RE.test(rawExpr)
+    ) {
       expr = rawExpr;
       loaded = true;
     }
 
     let dialect: Dialect | undefined = undefined;
     const rawDialect = params.get('dialect');
-    if (rawDialect && rawDialect in DIALECTS) {
+    if (rawDialect && Object.prototype.hasOwnProperty.call(DIALECTS, rawDialect)) {
       dialect = rawDialect as Dialect;
     }
 
     let tz: string | undefined = undefined;
     const rawTz = params.get('tz');
-    if (rawTz && isValidTz(rawTz)) {
+    if (
+      rawTz &&
+      rawTz.length <= MAX_TZ_LENGTH &&
+      !CONTROL_CHARS_RE.test(rawTz) &&
+      isValidTz(rawTz)
+    ) {
       tz = rawTz;
     }
 
     let now: string | undefined = undefined;
     const rawNow = params.get('now');
-    if (rawNow && rawNow.trim().length > 0 && rawNow.length <= 100) {
-      now = rawNow.trim();
+    if (rawNow) {
+      const trimmedNow = rawNow.trim();
+      if (isValidNowOverride(trimmedNow)) {
+        now = trimmedNow;
+      }
     }
 
     let format: ExportFormat | undefined = undefined;
@@ -84,9 +110,11 @@ export function toShareQuery(s: {
   const params = new URLSearchParams();
   if (s.expr) params.set('expr', s.expr);
   if (s.dialect) params.set('dialect', s.dialect);
-  if (s.tz) params.set('tz', s.tz);
-  if (s.now) params.set('now', s.now);
-  if (s.format) params.set('format', s.format);
+  if (s.tz && isValidTz(s.tz)) params.set('tz', s.tz);
+  if (s.now && isValidNowOverride(s.now.trim())) params.set('now', s.now.trim());
+  if (s.format && (VALID_FORMATS as string[]).includes(s.format)) {
+    params.set('format', s.format);
+  }
 
   return `?${params.toString()}`;
 }

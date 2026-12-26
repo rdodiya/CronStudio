@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
@@ -12,418 +12,536 @@ import {
   SlidersHorizontal,
   Code2,
   Calendar,
-  Layers,
-  Sparkles,
   BookOpen,
+  CheckCircle2,
 } from 'lucide-react';
+import { parse, explain } from '@/lib/cron/index';
+import { Dialect } from '@/lib/cron/types';
 import { ThemeToggle } from './theme-toggle';
+import { triggerNavLoader } from './nav-loader';
+
+interface PreviewSample {
+  id: string;
+  label: string;
+  expr: string;
+  dialect: Dialect;
+  tz: string;
+  bars: number[];
+}
+
+const PREVIEW_SAMPLES: PreviewSample[] = [
+  {
+    id: 'weekdays',
+    label: 'Weekdays',
+    expr: '0 9 * * 1-5',
+    dialect: 'unix',
+    tz: 'UTC',
+    bars: [0, 75, 75, 75, 75, 75, 0],
+  },
+  {
+    id: 'biz',
+    label: '15m Window',
+    expr: '*/15 9-18 * * 1-5',
+    dialect: 'unix',
+    tz: 'UTC',
+    bars: [0, 100, 100, 100, 100, 100, 0],
+  },
+  {
+    id: 'monthly',
+    label: 'Monthly',
+    expr: '0 0 1 * *',
+    dialect: 'unix',
+    tz: 'UTC',
+    bars: [20, 12, 12, 95, 12, 12, 12],
+  },
+  {
+    id: 'quartz',
+    label: 'Quartz',
+    expr: '0 0 12 ? * 6#3',
+    dialect: 'quartz',
+    tz: 'UTC',
+    bars: [0, 0, 0, 0, 0, 88, 0],
+  },
+];
+
+const WEEK_INITIALS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+const COMMON_SCHEDULES = [
+  {
+    expr: '0 9 * * 1-5',
+    meaning: 'At 09:00, Monday through Friday',
+    dialect: 'unix' as Dialect,
+    dialectLabel: 'Unix',
+    frequency: '5 / week',
+  },
+  {
+    expr: '*/15 9-18 * * 1-5',
+    meaning: 'Every 15 minutes, 09:00 to 18:59, Mon to Fri',
+    dialect: 'unix' as Dialect,
+    dialectLabel: 'Unix',
+    frequency: '200 / week',
+  },
+  {
+    expr: '0 0 * * *',
+    meaning: 'At 00:00 every day',
+    dialect: 'unix' as Dialect,
+    dialectLabel: 'Unix / K8s',
+    frequency: '365 / year',
+  },
+  {
+    expr: '0 0 1 * *',
+    meaning: 'At 00:00 on day 1 of the month',
+    dialect: 'unix' as Dialect,
+    dialectLabel: 'Unix',
+    frequency: '12 / year',
+  },
+  {
+    expr: '0 0 9 ? * 2-6 *',
+    meaning: 'At 09:00:00, Monday through Friday',
+    dialect: 'quartz' as Dialect,
+    dialectLabel: 'Quartz',
+    frequency: '5 / week',
+  },
+  {
+    expr: '0 0 12 ? * MON *',
+    meaning: 'At 12:00:00 on Monday',
+    dialect: 'quartz' as Dialect,
+    dialectLabel: 'Quartz',
+    frequency: '52 / year',
+  },
+  {
+    expr: '0 0 1 1 *',
+    meaning: 'At 00:00 on January 1',
+    dialect: 'unix' as Dialect,
+    dialectLabel: 'Unix',
+    frequency: '1 / year',
+  },
+];
+
+const CAPABILITIES = [
+  {
+    title: 'Plain-English translator',
+    body: 'Breaks seconds, minutes, hours, month days, weekdays, and years into plain English with dialect-specific behavior notes.',
+    href: '/explain/?expr=*%2F15+9-18+*+*+1-5&dialect=unix&tz=UTC',
+    linkLabel: 'Inspect business hours',
+    icon: BookOpen,
+    swatch: 'bg-primary text-primary-foreground',
+  },
+  {
+    title: 'DST safety linter',
+    body: 'Flags spring-forward gaps that never execute, fall-back hours that fire ambiguously, and sub-minute API throttling risks.',
+    href: '/explain/?expr=30+2+*+*+*&dialect=unix&tz=America%2FNew_York',
+    linkLabel: 'Inspect DST gap',
+    icon: Clock,
+    swatch: 'bg-secondary text-secondary-foreground',
+  },
+  {
+    title: 'Multi-dialect transpiler',
+    body: 'Switch between Unix 5-field, Quartz 6/7-field, AWS EventBridge, and Kubernetes CronJob syntax with mutual-exclusion handling.',
+    href: '/explain/?expr=0+0+9+%3F+*+2-6+*&dialect=quartz&tz=UTC',
+    linkLabel: 'Inspect Quartz syntax',
+    icon: Globe,
+    swatch: 'bg-tertiary text-tertiary-foreground',
+  },
+  {
+    title: 'Visual builder and presets',
+    body: 'Configure minutes, hourly, daily, weekly, or monthly schedules with two-way sync back to the raw expression editor.',
+    href: '/explain/?expr=0+12+*+*+1-5&dialect=unix&tz=UTC',
+    linkLabel: 'Open visual builder',
+    icon: SlidersHorizontal,
+    swatch: 'bg-card text-foreground',
+  },
+  {
+    title: 'Timeline and calendar matrix',
+    body: 'Plot trigger density across 7, 14, or 30 days alongside a monthly matrix comparing local timezone and UTC execution.',
+    href: '/explain/?expr=0+0+1%2C15+*+*&dialect=unix&tz=UTC',
+    linkLabel: 'Inspect bi-monthly view',
+    icon: Calendar,
+    swatch: 'bg-card text-foreground',
+  },
+  {
+    title: 'Infrastructure exporters',
+    body: 'Copy safely escaped manifests for Kubernetes CronJobs, GitHub Actions, AWS EventBridge, Vercel, and Cloudflare Workers.',
+    href: '/explain/?expr=0+0+*+*+*&dialect=unix&tz=UTC',
+    linkLabel: 'Export daily schedule',
+    icon: Code2,
+    swatch: 'bg-card text-foreground',
+  },
+];
 
 export function LandingView() {
   const router = useRouter();
+  const [selectedId, setSelectedId] = useState<string>(PREVIEW_SAMPLES[0].id);
 
-  const handleOpenWorkbench = (expr?: string) => {
-    if (expr) {
-      router.push(`/explain/?expr=${encodeURIComponent(expr)}&dialect=unix&tz=UTC`);
-    } else {
-      router.push('/explain/');
-    }
+  const activeSample = useMemo(
+    () => PREVIEW_SAMPLES.find((s) => s.id === selectedId) ?? PREVIEW_SAMPLES[0],
+    [selectedId]
+  );
+
+  const previewData = useMemo(() => {
+    const parsed = parse(activeSample.expr, activeSample.dialect);
+    if (!parsed.ok || !('schedule' in parsed)) return null;
+    return explain(parsed.schedule, activeSample.dialect, activeSample.tz);
+  }, [activeSample]);
+
+  const previewTokens = useMemo(() => {
+    const parts = activeSample.expr.trim().split(/\s+/);
+    const labels =
+      activeSample.dialect === 'quartz'
+        ? ['SEC', 'MIN', 'HOUR', 'DOM', 'MON', 'DOW']
+        : ['MIN', 'HOUR', 'DOM', 'MON', 'DOW'];
+    return parts.slice(0, labels.length).map((value, idx) => ({
+      label: labels[idx],
+      value,
+      active: value !== '*' && value !== '?',
+    }));
+  }, [activeSample]);
+
+  const openSchedule = (expr: string, dialect: Dialect = 'unix') => {
+    triggerNavLoader('Opening workbench');
+    router.push(
+      `/explain/?expr=${encodeURIComponent(expr)}&dialect=${dialect}&tz=UTC`
+    );
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-background text-foreground selection:bg-primary selection:text-primary-foreground font-sans">
-      {/* Top running header */}
+    <div className="min-h-screen flex flex-col bg-background text-foreground font-sans">
+      {/* Top header */}
       <header className="w-full bg-card border-b-2 border-border sticky top-0 z-50">
-        <div className="max-w-[1720px] mx-auto px-4 lg:px-6 h-14 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <div className="h-9 px-2.5 bg-primary text-primary-foreground border-2 border-border flex items-center gap-1.5 shadow-[2px_2px_0px_var(--border)]">
-              <Terminal className="w-4 h-4" />
-              <span className="font-mono font-black text-sm tracking-tight">CRON_STUDIO</span>
+        <div className="max-w-[1440px] mx-auto px-4 lg:px-6 h-14 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="h-9 px-2.5 bg-primary text-primary-foreground border-2 border-border flex items-center gap-2 shadow-[2px_2px_0px_var(--border)] shrink-0">
+              <Terminal className="w-4 h-4" strokeWidth={2} />
+              <span className="font-mono font-bold text-sm tracking-tight">
+                CRON_STUDIO
+              </span>
             </div>
-            <span className="font-mono text-[11px] font-black px-2 py-0.5 bg-foreground text-background">
-              v1.2 // PRO
+            <span className="font-mono text-xs text-muted-foreground hidden sm:inline tabular-nums">
+              v1.2
             </span>
-            <span className="hidden md:inline-block font-mono text-[11px] font-bold text-muted-foreground pl-2 border-l-2 border-border">
-              Deterministic Schedule Compiler, Explainer &amp; Safety Linter
+            <span className="hidden md:inline-block text-xs text-muted-foreground pl-3 border-l-2 border-border truncate">
+              Browser-only schedule compiler and safety linter
             </span>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5 shrink-0">
+            <nav className="hidden lg:flex items-center gap-4 text-xs font-medium text-muted-foreground mr-2">
+              <Link
+                href="/cron-expression-explainer"
+                className="hover:text-foreground transition-colors"
+              >
+                Explainer
+              </Link>
+              <Link
+                href="/quartz-cron-generator"
+                className="hover:text-foreground transition-colors"
+              >
+                Quartz
+              </Link>
+              <Link
+                href="/kubernetes-cronjob-schedule-generator"
+                className="hover:text-foreground transition-colors"
+              >
+                Kubernetes
+              </Link>
+            </nav>
             <Link
               href="/explain/"
               data-testid="landing-launch-btn"
-              className="flex items-center gap-1.5 px-3.5 py-1 bg-primary text-primary-foreground border-2 border-border font-mono text-xs font-black uppercase shadow-[2px_2px_0px_var(--border)] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none hover:opacity-95 transition-none"
+              className="flex items-center gap-1.5 h-8 px-3 bg-primary text-primary-foreground border-2 border-border font-mono text-xs font-bold shadow-[2px_2px_0px_var(--border)] bench-btn"
             >
-              <span>LAUNCH WORKBENCH</span>
-              <ArrowRight className="w-3.5 h-3.5" />
+              <span>Open workbench</span>
+              <ArrowRight className="w-3.5 h-3.5" strokeWidth={2} />
             </Link>
             <ThemeToggle />
           </div>
         </div>
       </header>
 
-      {/* Main Landing Page Content */}
-      <main className="max-w-[1720px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 lg:py-12 flex flex-col gap-12">
-        {/* HERO SECTION */}
-        <section className="flex flex-col lg:flex-row items-stretch gap-6 border-2 border-border bg-card p-6 lg:p-10 shadow-[6px_6px_0px_var(--border)]">
-          <div className="lg:w-7/12 flex flex-col justify-between gap-6">
-            <div className="flex flex-col gap-4">
-              <div className="flex flex-wrap items-center gap-2 font-mono text-xs font-bold">
-                <span className="px-2 py-0.5 bg-primary text-primary-foreground border-2 border-border shadow-[2px_2px_0px_var(--border)]">
-                  100% CLIENT-SIDE
-                </span>
-                <span className="px-2 py-0.5 bg-secondary text-secondary-foreground border-2 border-border shadow-[2px_2px_0px_var(--border)]">
-                  MULTI-DIALECT COMPILER
-                </span>
-                <span className="px-2 py-0.5 bg-tertiary text-foreground border-2 border-border shadow-[2px_2px_0px_var(--border)]">
-                  ZERO DRIFT
-                </span>
-              </div>
-
-              <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black uppercase tracking-tight leading-none text-foreground">
-                DETERMINISTIC CRON COMPILER &amp; SAFETY BENCH
+      <main className="max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 lg:py-12 flex flex-col gap-16">
+        {/* Hero section */}
+        <section
+          className="bench-enter grid grid-cols-1 lg:grid-cols-12 items-stretch gap-8 border-2 border-border bg-card p-6 lg:p-10 shadow-[4px_4px_0px_var(--border)]"
+          style={{ '--stagger': 0 } as React.CSSProperties}
+        >
+          <div className="lg:col-span-7 flex flex-col justify-between gap-8">
+            <div className="flex flex-col gap-5">
+              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-[-0.03em] leading-[1.04] text-foreground text-balance">
+                Verify every cron schedule before it runs
               </h1>
 
-              <p className="text-base sm:text-lg text-muted-foreground leading-relaxed font-medium">
-                The authoritative developer toolkit for <strong>Unix</strong>, <strong>Quartz</strong>, <strong>AWS EventBridge</strong>, and <strong>Kubernetes</strong>.
-                Convert ambiguous cron tokens into crisp plain English, simulate daylight saving transitions, inspect visual execution barcodes, and export production-ready manifests.
+              <p className="text-base sm:text-lg text-muted-foreground leading-relaxed max-w-[60ch]">
+                Compile Unix, Quartz, AWS EventBridge, and Kubernetes cron expressions in your browser. Inspect plain-English breakdowns, catch daylight saving gaps, and export escaped manifests with zero telemetry.
               </p>
+
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-mono text-muted-foreground pt-1">
+                <span className="inline-flex items-center gap-1.5">
+                  <CheckCircle2 className="w-3.5 h-3.5 text-signal-green" strokeWidth={2} />
+                  100% client-side
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <CheckCircle2 className="w-3.5 h-3.5 text-signal-green" strokeWidth={2} />
+                  7 scheduler dialects
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <CheckCircle2 className="w-3.5 h-3.5 text-signal-green" strokeWidth={2} />
+                  DST gap detection
+                </span>
+              </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-4 pt-4 border-t-2 border-border font-mono">
+            <div className="flex flex-wrap items-center gap-3 pt-6 border-t-2 border-border">
               <Link
-                href="/explain/?expr=0+9+*+*+1-5&dialect=unix&tz=UTC"
+                href={`/explain/?expr=${encodeURIComponent(activeSample.expr)}&dialect=${activeSample.dialect}&tz=${activeSample.tz}`}
                 data-testid="hero-explain-btn"
-                className="flex items-center gap-2 px-5 py-3 bg-primary text-primary-foreground border-2 border-border text-sm font-black uppercase shadow-[4px_4px_0px_var(--border)] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none hover:opacity-95 transition-none"
+                className="inline-flex items-center gap-2 h-11 px-5 bg-primary text-primary-foreground border-2 border-border font-mono text-sm font-bold shadow-[3px_3px_0px_var(--border)] bench-btn"
               >
-                <Sparkles className="w-4 h-4" />
-                <span>EXPLAIN IN DETAIL IN WORKBENCH</span>
-                <ArrowRight className="w-4 h-4" />
+                <span>Explain in workbench</span>
+                <ArrowRight className="w-4 h-4" strokeWidth={2} />
               </Link>
 
               <Link
                 href="/explain/?expr=0+0+1+*+*&dialect=unix&tz=UTC"
-                className="flex items-center gap-2 px-4 py-3 bg-card hover:bg-muted text-foreground border-2 border-border text-sm font-bold uppercase shadow-[2px_2px_0px_var(--border)] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none transition-none"
+                className="inline-flex items-center gap-2 h-11 px-4 bg-paper hover:bg-muted text-foreground border-2 border-border font-mono text-sm font-semibold shadow-[2px_2px_0px_var(--border)] bench-btn"
               >
-                <Code2 className="w-4 h-4" />
-                <span>TRY &ldquo;0 0 1 * *&rdquo;</span>
+                <Code2 className="w-4 h-4" strokeWidth={1.75} />
+                <span>Try 0 0 1 * *</span>
               </Link>
             </div>
           </div>
 
-          {/* Interactive Live Teaser Cassette */}
-          <div className="lg:w-5/12 flex flex-col justify-between bg-paper p-5 border-2 border-border shadow-[4px_4px_0px_var(--border)]">
-            <div className="flex flex-col gap-3">
-              <div className="flex items-center justify-between pb-2 border-b-2 border-border">
-                <span className="font-mono text-xs font-black uppercase text-muted-foreground">
-                  {`//`} CRON SPECIFICATION BREAKDOWN
+          {/* Interactive Live Preview Cassette */}
+          <div className="lg:col-span-5 flex flex-col justify-between bg-paper p-5 border-2 border-border shadow-[3px_3px_0px_var(--border)]">
+            <div className="flex flex-col gap-4">
+              <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b-2 border-border">
+                <span className="font-mono text-xs font-semibold text-foreground">
+                  Live expression preview
                 </span>
-                <span className="font-mono text-[10px] font-black bg-primary text-primary-foreground border border-border px-1.5 py-0.2">
-                  VERIFIED PASS
-                </span>
+                <div
+                  className="flex flex-wrap gap-1"
+                  role="tablist"
+                  aria-label="Sample cron expressions"
+                >
+                  {PREVIEW_SAMPLES.map((sample) => {
+                    const isSelected = sample.id === activeSample.id;
+                    return (
+                      <button
+                        key={sample.id}
+                        type="button"
+                        role="tab"
+                        aria-selected={isSelected}
+                        onClick={() => setSelectedId(sample.id)}
+                        className={`px-1.5 sm:px-2 py-1 font-mono text-[10px] sm:text-[11px] font-semibold border border-border bench-btn ${
+                          isSelected
+                            ? 'bg-primary text-primary-foreground'
+                            : 'bg-card text-foreground hover:bg-muted'
+                        }`}
+                      >
+                        {sample.label}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
 
-              <div className="p-3 bg-card border-2 border-border shadow-[inset_2px_2px_0px_rgba(0,0,0,0.5)] font-mono">
-                <span className="text-[10px] font-black uppercase text-muted-foreground block mb-1">
-                  SAMPLE EXPRESSION:
-                </span>
-                <div className="text-xl sm:text-2xl font-black text-foreground tracking-widest">
-                  0 9 * * 1-5
+              <div
+                key={activeSample.id}
+                className="bench-panel-enter flex flex-col gap-3"
+              >
+                <div className="p-3 bg-card border-2 border-border font-mono">
+                  <div className="flex items-center justify-between text-[11px] text-muted-foreground mb-1">
+                    <span>Expression ({activeSample.dialect})</span>
+                    <span>{activeSample.tz}</span>
+                  </div>
+                  <div className="text-xl sm:text-2xl font-bold text-foreground tracking-wider tabular-nums">
+                    {activeSample.expr}
+                  </div>
                 </div>
-              </div>
 
-              {/* Plain English Translation Highlight */}
-              <div className="p-3.5 bg-primary text-primary-foreground border-2 border-border shadow-[2px_2px_0px_var(--border)] flex flex-col gap-1">
-                <span className="font-mono text-[10px] font-black uppercase bg-card text-foreground px-1.5 py-0.2 border border-border self-start">
-                  PLAIN-ENGLISH TRANSLATION
-                </span>
-                <div className="text-base sm:text-lg font-black uppercase tracking-tight leading-tight">
-                  &ldquo;At 09:00, Monday through Friday&rdquo;
+                {/* Plain English Translation */}
+                <div className="p-4 bg-primary text-primary-foreground border-2 border-border shadow-[2px_2px_0px_var(--border)] flex flex-col gap-1">
+                  <span className="font-mono text-[11px] font-semibold opacity-80">
+                    Plain English
+                  </span>
+                  <div className="text-base sm:text-lg font-bold leading-snug">
+                    {previewData?.summary ?? 'Valid cron schedule'}
+                  </div>
                 </div>
-                <span className="font-mono text-[10px] font-bold text-primary-foreground/90 mt-1">
-                  Runs every weekday at 9:00 AM in your selected timezone with zero schedule drift.
-                </span>
-              </div>
 
-              {/* 5 Token Anatomy Preview */}
-              <div className="grid grid-cols-5 gap-1.5 text-center font-mono">
-                <div className="bg-card border-2 border-border p-1.5 shadow-[1px_1px_0px_var(--border)]">
-                  <span className="text-[9px] font-bold text-muted-foreground block">MIN</span>
-                  <span className="text-sm font-black">0</span>
+                {/* Token Anatomy */}
+                <div
+                  className={`grid gap-1.5 text-center font-mono ${
+                    previewTokens.length === 6 ? 'grid-cols-6' : 'grid-cols-5'
+                  }`}
+                >
+                  {previewTokens.map((tok, i) => (
+                    <div
+                      key={`${tok.label}-${i}`}
+                      className={`border-2 border-border p-1.5 ${
+                        tok.active ? 'bg-primary/25' : 'bg-card'
+                      }`}
+                    >
+                      <span className="text-[10px] font-semibold text-muted-foreground block">
+                        {tok.label}
+                      </span>
+                      <span className="text-sm font-bold text-foreground tabular-nums">
+                        {tok.value}
+                      </span>
+                    </div>
+                  ))}
                 </div>
-                <div className="bg-card border-2 border-border p-1.5 shadow-[1px_1px_0px_var(--border)]">
-                  <span className="text-[9px] font-bold text-muted-foreground block">HOUR</span>
-                  <span className="text-sm font-black">9</span>
-                </div>
-                <div className="bg-card border-2 border-border p-1.5 shadow-[1px_1px_0px_var(--border)]">
-                  <span className="text-[9px] font-bold text-muted-foreground block">DOM</span>
-                  <span className="text-sm font-black">*</span>
-                </div>
-                <div className="bg-card border-2 border-border p-1.5 shadow-[1px_1px_0px_var(--border)]">
-                  <span className="text-[9px] font-bold text-muted-foreground block">MON</span>
-                  <span className="text-sm font-black">*</span>
-                </div>
-                <div className="bg-primary/20 border-2 border-border p-1.5 shadow-[1px_1px_0px_var(--border)]">
-                  <span className="text-[9px] font-bold text-foreground block">DOW</span>
-                  <span className="text-sm font-black text-foreground">1-5</span>
+
+                {/* Mini weekly dispersion barcode */}
+                <div className="p-3 bg-card border-2 border-border">
+                  <div className="flex items-center justify-between font-mono text-[10px] text-muted-foreground mb-2">
+                    <span>Weekly pulse</span>
+                    <span className="tabular-nums">7-day pattern</span>
+                  </div>
+                  <div className="grid grid-cols-7 gap-1.5 items-end h-10">
+                    {activeSample.bars.map((height, idx) => (
+                      <div key={idx} className="flex flex-col items-center gap-1 h-full justify-end">
+                        <div className="w-full h-7 flex items-end bg-paper-dark border border-border/30">
+                          <div
+                            className={`w-full bench-bar ${
+                              height > 0 ? 'bg-primary border-t border-border' : 'bg-transparent'
+                            }`}
+                            style={
+                              {
+                                height: `${height}%`,
+                                '--bar-i': idx,
+                              } as React.CSSProperties
+                            }
+                          />
+                        </div>
+                        <span className="font-mono text-[9px] text-muted-foreground">
+                          {WEEK_INITIALS[idx]}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
                 </div>
               </div>
             </div>
 
             <Link
-              href="/explain/?expr=0+9+*+*+1-5&dialect=unix&tz=UTC"
-              className="mt-4 w-full py-2.5 bg-card hover:bg-primary hover:text-primary-foreground border-2 border-border font-mono text-xs font-black uppercase shadow-[2px_2px_0px_var(--border)] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none flex items-center justify-center gap-2"
+              href={`/explain/?expr=${encodeURIComponent(activeSample.expr)}&dialect=${activeSample.dialect}&tz=${activeSample.tz}`}
+              className="mt-4 w-full h-10 bg-card hover:bg-primary hover:text-primary-foreground border-2 border-border font-mono text-xs font-bold shadow-[2px_2px_0px_var(--border)] bench-btn flex items-center justify-center gap-2"
             >
-              <span>OPEN THIS IN WORKBENCH</span>
-              <ArrowRight className="w-3.5 h-3.5" />
+              <span>Inspect full run table</span>
+              <ArrowRight className="w-3.5 h-3.5" strokeWidth={2} />
             </Link>
           </div>
         </section>
 
-        {/* CORE PRODUCT CAPABILITIES GRID */}
-        <section className="flex flex-col gap-4">
-          <div className="flex items-center justify-between pb-2 border-b-2 border-border">
-            <div className="flex items-center gap-2 font-mono">
-              <Layers className="w-5 h-5 text-primary" />
-              <h2 className="text-lg sm:text-xl font-black uppercase tracking-wider text-foreground">
-                CORE SYSTEM CAPABILITIES
-              </h2>
-            </div>
-            <span className="font-mono text-xs font-bold text-muted-foreground">
-              ALL FEATURES RUN 100% IN YOUR BROWSER
+        {/* Capabilities grid */}
+        <section className="bench-scroll-reveal flex flex-col gap-6">
+          <div className="flex flex-wrap items-end justify-between gap-2 pb-3 border-b-2 border-border">
+            <h2 className="text-2xl sm:text-3xl font-bold tracking-[-0.02em] text-foreground">
+              Built for production scheduling
+            </h2>
+            <span className="font-mono text-xs text-muted-foreground">
+              Runs locally in your browser
             </span>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-            {/* Feature 1 */}
-            <div className="border-2 border-border bg-card p-5 flex flex-col justify-between gap-4 shadow-[4px_4px_0px_var(--border)]">
-              <div className="flex flex-col gap-2">
-                <div className="w-10 h-10 bg-primary text-primary-foreground border-2 border-border flex items-center justify-center shadow-[2px_2px_0px_var(--border)]">
-                  <BookOpen className="w-5 h-5" />
+            {CAPABILITIES.map((cap, idx) => {
+              const Icon = cap.icon;
+              return (
+                <div
+                  key={cap.title}
+                  className="bench-card border-2 border-border bg-card p-6 flex flex-col justify-between gap-5 shadow-[3px_3px_0px_var(--border)]"
+                  style={{ '--stagger': idx } as React.CSSProperties}
+                >
+                  <div className="flex flex-col gap-3">
+                    <div
+                      className={`w-10 h-10 ${cap.swatch} border-2 border-border flex items-center justify-center shadow-[2px_2px_0px_var(--border)]`}
+                    >
+                      <Icon className="w-5 h-5" strokeWidth={1.75} />
+                    </div>
+                    <h3 className="text-lg font-bold text-foreground">
+                      {cap.title}
+                    </h3>
+                    <p className="text-sm text-muted-foreground leading-relaxed">
+                      {cap.body}
+                    </p>
+                  </div>
+                  <Link
+                    href={cap.href}
+                    className="font-mono text-xs font-semibold text-foreground hover:text-primary-ink inline-flex items-center gap-1.5 pt-3 border-t border-border/30 transition-colors"
+                  >
+                    <span>{cap.linkLabel}</span>
+                    <ArrowRight className="w-3.5 h-3.5" strokeWidth={2} />
+                  </Link>
                 </div>
-                <h3 className="font-mono text-base font-black uppercase text-foreground">
-                  PLAIN-ENGLISH TRANSLATOR
-                </h3>
-                <p className="text-xs text-muted-foreground leading-relaxed font-medium">
-                  Instant natural language decomposition. Every token (seconds, minutes, hours, day of month, month, day of week, year) is resolved into deterministic human English with precise dialect nuances.
-                </p>
-              </div>
-              <Link
-                href="/explain/?expr=*%2F15+9-18+*+*+1-5&dialect=unix&tz=UTC"
-                className="font-mono text-xs font-bold text-foreground hover:text-primary flex items-center gap-1 pt-2 border-t border-border/40"
-              >
-                <span>Inspect Business Hours</span>
-                <ArrowRight className="w-3 h-3" />
-              </Link>
-            </div>
-
-            {/* Feature 2 */}
-            <div className="border-2 border-border bg-card p-5 flex flex-col justify-between gap-4 shadow-[4px_4px_0px_var(--border)]">
-              <div className="flex flex-col gap-2">
-                <div className="w-10 h-10 bg-secondary text-secondary-foreground border-2 border-border flex items-center justify-center shadow-[2px_2px_0px_var(--border)]">
-                  <Clock className="w-5 h-5" />
-                </div>
-                <h3 className="font-mono text-base font-black uppercase text-foreground">
-                  DST BISECTION &amp; SAFETY LINTER
-                </h3>
-                <p className="text-xs text-muted-foreground leading-relaxed font-medium">
-                  Detect dangerous Daylight Saving Time gaps (non-existent wall-clock hours) and fallback ambiguities (doubled hours). Validates production thresholds to prevent sub-minute API throttling.
-                </p>
-              </div>
-              <Link
-                href="/explain/?expr=30+2+*+*+*&dialect=unix&tz=America%2FNew_York"
-                className="font-mono text-xs font-bold text-foreground hover:text-secondary flex items-center gap-1 pt-2 border-t border-border/40"
-              >
-                <span>Inspect DST Gap Case</span>
-                <ArrowRight className="w-3 h-3" />
-              </Link>
-            </div>
-
-            {/* Feature 3 */}
-            <div className="border-2 border-border bg-card p-5 flex flex-col justify-between gap-4 shadow-[4px_4px_0px_var(--border)]">
-              <div className="flex flex-col gap-2">
-                <div className="w-10 h-10 bg-tertiary text-foreground border-2 border-border flex items-center justify-center shadow-[2px_2px_0px_var(--border)]">
-                  <Globe className="w-5 h-5" />
-                </div>
-                <h3 className="font-mono text-base font-black uppercase text-foreground">
-                  MULTI-DIALECT TRANSPILER
-                </h3>
-                <p className="text-xs text-muted-foreground leading-relaxed font-medium">
-                  Effortlessly switch between Unix 5-field, Quartz 6/7-field, AWS EventBridge, and Kubernetes CronJob syntax. Automatically handles Quartz mutual exclusion (<code className="font-bold">?</code>) and 0 vs 1 weekday indexing.
-                </p>
-              </div>
-              <Link
-                href="/explain/?expr=0+0+9+%3F+*+2-6+*&dialect=quartz&tz=UTC"
-                className="font-mono text-xs font-bold text-foreground hover:text-primary flex items-center gap-1 pt-2 border-t border-border/40"
-              >
-                <span>Inspect Quartz Expression</span>
-                <ArrowRight className="w-3 h-3" />
-              </Link>
-            </div>
-
-            {/* Feature 4 */}
-            <div className="border-2 border-border bg-card p-5 flex flex-col justify-between gap-4 shadow-[4px_4px_0px_var(--border)]">
-              <div className="flex flex-col gap-2">
-                <div className="w-10 h-10 bg-primary text-primary-foreground border-2 border-border flex items-center justify-center shadow-[2px_2px_0px_var(--border)]">
-                  <SlidersHorizontal className="w-5 h-5" />
-                </div>
-                <h3 className="font-mono text-base font-black uppercase text-foreground">
-                  VISUAL BUILDER &amp; PRESETS
-                </h3>
-                <p className="text-xs text-muted-foreground leading-relaxed font-medium">
-                  Hardware test-bench ergonomics with tactile cadence tabs (Minutes, Hourly, Daily, Weekly, Monthly) and individual weekday micro-switches. Bi-directionally compiles to and from raw syntax.
-                </p>
-              </div>
-              <Link
-                href="/explain/?expr=0+12+*+*+1-5&dialect=unix&tz=UTC"
-                className="font-mono text-xs font-bold text-foreground hover:text-primary flex items-center gap-1 pt-2 border-t border-border/40"
-              >
-                <span>Launch Visual Builder</span>
-                <ArrowRight className="w-3 h-3" />
-              </Link>
-            </div>
-
-            {/* Feature 5 */}
-            <div className="border-2 border-border bg-card p-5 flex flex-col justify-between gap-4 shadow-[4px_4px_0px_var(--border)]">
-              <div className="flex flex-col gap-2">
-                <div className="w-10 h-10 bg-secondary text-secondary-foreground border-2 border-border flex items-center justify-center shadow-[2px_2px_0px_var(--border)]">
-                  <Calendar className="w-5 h-5" />
-                </div>
-                <h3 className="font-mono text-base font-black uppercase text-foreground">
-                  BARCODE TIMELINE &amp; CALENDAR
-                </h3>
-                <p className="text-xs text-muted-foreground leading-relaxed font-medium">
-                  View scheduled trigger dispersion across 7, 14, or 30 days. Monthly calendar heatmap shows active invocation days and density metrics with exact local and UTC comparisons.
-                </p>
-              </div>
-              <Link
-                href="/explain/?expr=0+0+1%2C15+*+*&dialect=unix&tz=UTC"
-                className="font-mono text-xs font-bold text-foreground hover:text-secondary flex items-center gap-1 pt-2 border-t border-border/40"
-              >
-                <span>Inspect Bi-Monthly Calendar</span>
-                <ArrowRight className="w-3 h-3" />
-              </Link>
-            </div>
-
-            {/* Feature 6 */}
-            <div className="border-2 border-border bg-card p-5 flex flex-col justify-between gap-4 shadow-[4px_4px_0px_var(--border)]">
-              <div className="flex flex-col gap-2">
-                <div className="w-10 h-10 bg-primary text-primary-foreground border-2 border-border flex items-center justify-center shadow-[2px_2px_0px_var(--border)]">
-                  <Code2 className="w-5 h-5" />
-                </div>
-                <h3 className="font-mono text-base font-black uppercase text-foreground">
-                  INFRASTRUCTURE EXPORTERS
-                </h3>
-                <p className="text-xs text-muted-foreground leading-relaxed font-medium">
-                  Export ready-to-commit configuration manifests for Kubernetes CronJobs, GitHub Actions workflows, AWS EventBridge rules, Vercel cron JSON, and Cloudflare Worker TOML.
-                </p>
-              </div>
-              <Link
-                href="/explain/?expr=0+0+*+*+*&dialect=unix&tz=UTC"
-                className="font-mono text-xs font-bold text-foreground hover:text-primary flex items-center gap-1 pt-2 border-t border-border/40"
-              >
-                <span>Export Daily Midnight</span>
-                <ArrowRight className="w-3 h-3" />
-              </Link>
-            </div>
+              );
+            })}
           </div>
         </section>
 
-        {/* POPULAR CRON SCHEDULE PATTERNS TABLE */}
-        <section className="flex flex-col gap-4 border-2 border-border bg-card p-6 shadow-[4px_4px_0px_var(--border)]">
-          <div className="flex items-center justify-between pb-2 border-b-2 border-border">
-            <h2 className="font-mono text-base font-black uppercase tracking-wider text-foreground">
-              COMMONLY USED SCHEDULE FORMULAS
+        {/* Common schedules table */}
+        <section className="bench-scroll-reveal flex flex-col gap-4 border-2 border-border bg-card p-6 shadow-[4px_4px_0px_var(--border)]">
+          <div className="flex flex-wrap items-end justify-between gap-2 pb-3 border-b-2 border-border">
+            <h2 className="text-xl sm:text-2xl font-bold tracking-[-0.02em] text-foreground">
+              Common schedule formulas
             </h2>
-            <span className="font-mono text-xs font-bold text-muted-foreground">
-              CLICK ANY ROW TO EXPLAIN IN WORKBENCH
+            <span className="font-mono text-xs text-muted-foreground">
+              Select a row to open in the workbench
             </span>
           </div>
 
           <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse font-mono text-xs">
-              <thead className="bg-paper text-foreground border-b-2 border-border">
-                <tr className="uppercase font-black">
-                  <th className="py-2.5 px-3 border-r-2 border-border">CRON SYNTAX</th>
-                  <th className="py-2.5 px-3 border-r-2 border-border">PLAIN-ENGLISH MEANING</th>
-                  <th className="py-2.5 px-3 border-r-2 border-border">DIALECT</th>
-                  <th className="py-2.5 px-3 border-r-2 border-border">EXECUTION FREQUENCY</th>
-                  <th className="py-2.5 px-3 text-center">ACTION</th>
+            <table className="w-full text-left border-collapse text-sm">
+              <thead className="bg-paper text-foreground border-b-2 border-border font-mono text-xs">
+                <tr>
+                  <th className="py-3 px-3 border-r border-border/40 font-semibold">
+                    Expression
+                  </th>
+                  <th className="py-3 px-3 border-r border-border/40 font-semibold">
+                    Meaning
+                  </th>
+                  <th className="py-3 px-3 border-r border-border/40 font-semibold">
+                    Dialect
+                  </th>
+                  <th className="py-3 px-3 border-r border-border/40 font-semibold text-right">
+                    Cadence
+                  </th>
+                  <th className="py-3 px-3 font-semibold text-center">
+                    Action
+                  </th>
                 </tr>
               </thead>
-              <tbody className="divide-y-2 divide-border/20">
-                {[
-                  {
-                    expr: '0 9 * * 1-5',
-                    meaning: 'At 09:00, Monday through Friday',
-                    dialect: 'Unix',
-                    frequency: '5 runs / week',
-                  },
-                  {
-                    expr: '*/15 9-18 * * 1-5',
-                    meaning: 'Every 15 minutes, between 09:00 and 18:59, Monday through Friday',
-                    dialect: 'Unix',
-                    frequency: '200 runs / week',
-                  },
-                  {
-                    expr: '0 0 * * *',
-                    meaning: 'At 00:00 (Midnight) every day',
-                    dialect: 'Unix / K8s',
-                    frequency: 'Daily (365/yr)',
-                  },
-                  {
-                    expr: '0 0 1 * *',
-                    meaning: 'At 00:00 on day 1 of the month',
-                    dialect: 'Unix',
-                    frequency: 'Monthly (12/yr)',
-                  },
-                  {
-                    expr: '0 0 9 ? * 2-6 *',
-                    meaning: 'At 09:00:00 AM, Monday through Friday',
-                    dialect: 'Quartz',
-                    frequency: '5 runs / week',
-                  },
-                  {
-                    expr: '0 0 12 ? * MON *',
-                    meaning: 'At 12:00:00 PM on Monday',
-                    dialect: 'Quartz',
-                    frequency: 'Weekly (52/yr)',
-                  },
-                  {
-                    expr: '0 0 1 1 *',
-                    meaning: 'At 00:00 on day 1 of January (Annual)',
-                    dialect: 'Unix',
-                    frequency: 'Yearly (1/yr)',
-                  },
-                ].map((row, idx) => (
+              <tbody className="divide-y divide-border/25">
+                {COMMON_SCHEDULES.map((row) => (
                   <tr
-                    key={idx}
-                    onClick={() => handleOpenWorkbench(row.expr)}
-                    className="hover:bg-primary/20 cursor-pointer transition-none"
+                    key={`${row.dialect}-${row.expr}`}
+                    onClick={() => openSchedule(row.expr, row.dialect)}
+                    className="hover:bg-primary/20 cursor-pointer bench-row"
                   >
-                    <td className="py-2.5 px-3 border-r-2 border-border/20 font-black text-foreground">
-                      <code className="bg-paper px-1.5 py-0.5 border border-border">
+                    <td className="py-3 px-3 border-r border-border/20 font-mono text-xs font-bold text-foreground whitespace-nowrap">
+                      <code className="bg-paper px-2 py-0.5 border border-border">
                         {row.expr}
                       </code>
                     </td>
-                    <td className="py-2.5 px-3 border-r-2 border-border/20 font-bold text-foreground">
+                    <td className="py-3 px-3 border-r border-border/20 font-medium text-foreground">
                       {row.meaning}
                     </td>
-                    <td className="py-2.5 px-3 border-r-2 border-border/20 text-muted-foreground">
-                      {row.dialect}
+                    <td className="py-3 px-3 border-r border-border/20 font-mono text-xs text-muted-foreground whitespace-nowrap">
+                      {row.dialectLabel}
                     </td>
-                    <td className="py-2.5 px-3 border-r-2 border-border/20 text-muted-foreground">
+                    <td className="py-3 px-3 border-r border-border/20 font-mono text-xs text-muted-foreground text-right tabular-nums whitespace-nowrap">
                       {row.frequency}
                     </td>
-                    <td className="py-2.5 px-3 text-center">
+                    <td className="py-3 px-3 text-center">
                       <button
                         type="button"
                         onClick={(e) => {
                           e.stopPropagation();
-                          handleOpenWorkbench(row.expr);
+                          openSchedule(row.expr, row.dialect);
                         }}
-                        className="px-2.5 py-1 bg-primary text-primary-foreground font-black uppercase border-2 border-border shadow-[1px_1px_0px_var(--border)] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none"
+                        className="px-3 py-1 bg-primary text-primary-foreground font-mono text-xs font-bold border-2 border-border shadow-[1px_1px_0px_var(--border)] bench-btn"
                       >
-                        EXPLAIN
+                        Explain
                       </button>
                     </td>
                   </tr>
@@ -433,40 +551,37 @@ export function LandingView() {
           </div>
         </section>
 
-        {/* BOTTOM CTA BANNER */}
-        <section className="p-8 lg:p-12 bg-primary text-primary-foreground border-2 border-border shadow-[6px_6px_0px_var(--border)] flex flex-col md:flex-row items-center justify-between gap-6">
-          <div className="flex flex-col gap-2">
-            <span className="font-mono text-xs font-black uppercase bg-card text-foreground px-2 py-0.5 border-2 border-border shadow-[2px_2px_0px_var(--border)] self-start">
-              READY FOR PRODUCTION DEPLOYMENT
-            </span>
-            <h2 className="text-2xl sm:text-4xl font-black uppercase tracking-tight leading-tight">
-              NEVER DEPLOY AN UNVERIFIED CRON SCHEDULE TO PRODUCTION
+        {/* Bottom CTA */}
+        <section className="bench-scroll-reveal p-8 lg:p-10 bg-primary text-primary-foreground border-2 border-border shadow-[4px_4px_0px_var(--border)] flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div className="flex flex-col gap-2 max-w-2xl">
+            <h2 className="text-2xl sm:text-3xl font-bold tracking-[-0.02em] leading-tight">
+              Test your schedule against real DST transitions
             </h2>
-            <p className="text-xs sm:text-sm font-bold text-primary-foreground/90 max-w-2xl">
-              Zero telemetry. Zero cookies. 100% deterministic local compiler engine built for DevOps engineers and backend architects.
+            <p className="text-sm sm:text-base text-primary-foreground/85 leading-relaxed">
+              No accounts, no cookies, no outbound requests. Open the workbench and paste any cron expression.
             </p>
           </div>
 
           <Link
             href="/explain/"
             data-testid="bottom-launch-workbench"
-            className="px-6 py-4 bg-card text-foreground hover:bg-paper border-2 border-border font-mono text-sm font-black uppercase shadow-[4px_4px_0px_var(--border)] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none shrink-0 flex items-center gap-2"
+            className="h-12 px-6 bg-card text-foreground hover:bg-paper border-2 border-border font-mono text-sm font-bold shadow-[3px_3px_0px_var(--border)] bench-btn shrink-0 inline-flex items-center justify-center gap-2"
           >
-            <span>LAUNCH CRON STUDIO WORKBENCH</span>
-            <ArrowRight className="w-4 h-4" />
+            <span>Launch workbench</span>
+            <ArrowRight className="w-4 h-4" strokeWidth={2} />
           </Link>
         </section>
       </main>
 
       {/* Footer */}
-      <footer className="border-t-2 border-border py-6 mt-12 bg-card font-mono text-xs text-muted-foreground">
-        <div className="max-w-[1720px] mx-auto px-4 lg:px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div className="flex items-center gap-2 text-foreground font-bold">
-            <Shield className="w-4 h-4 text-signal-green" />
-            <span>100% Client-Side Privacy: Schedules and data never leave your browser.</span>
+      <footer className="border-t-2 border-border py-6 mt-8 bg-card text-xs text-muted-foreground">
+        <div className="max-w-[1440px] mx-auto px-4 lg:px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div className="flex items-center gap-2 text-foreground font-medium">
+            <Shield className="w-4 h-4 text-signal-green shrink-0" strokeWidth={1.75} />
+            <span>Client-side only — schedules never leave your browser</span>
           </div>
-          <p className="font-medium">
-            CRON STUDIO &middot; Neo-Brutalist Developer Workbench &middot; MIT License
+          <p className="font-mono">
+            Cron Studio &middot; MIT License
           </p>
         </div>
       </footer>

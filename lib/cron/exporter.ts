@@ -1,6 +1,7 @@
 import { Schedule, Dialect } from './types';
 import { Explanation } from './formatter';
 import { convertQuartzToUnix, convertUnixToQuartz } from './compatibility';
+import { isValidTz } from '../timezone';
 
 export type ExportFormat =
   | 'expression'
@@ -11,6 +12,19 @@ export type ExportFormat =
   | 'cloudflare-toml'
   | 'cloudflare-jsonc'
   | 'explanation';
+
+function stripControlChars(value: string): string {
+  return value.replace(/[\u0000-\u001f\u007f]/g, '');
+}
+
+function escapeDoubleQuoted(value: string): string {
+  // JSON.stringify produces a safely escaped double-quoted string compatible with YAML & TOML basic strings
+  return JSON.stringify(stripControlChars(value));
+}
+
+function escapeYamlSingleQuoted(value: string): string {
+  return `'${stripControlChars(value).replace(/'/g, "''")}'`;
+}
 
 export function exportAs(
   format: ExportFormat,
@@ -40,22 +54,26 @@ export function exportAs(
     'cloudflare-jsonc',
   ];
 
-  let effectiveUnixExpr = i.expr;
+  let effectiveUnixExpr = stripControlChars(i.expr).trim();
+  const safeTz = isValidTz(i.tz) ? i.tz : 'UTC';
+  if (safeTz !== i.tz) {
+    warnings.push(`Invalid timezone '${stripControlChars(i.tz)}' sanitized to 'UTC' in export.`);
+  }
 
   if (unixTargets.includes(format)) {
     if (i.dialect === 'quartz' || i.dialect === 'eventbridge') {
-      const converted = convertQuartzToUnix(i.expr);
+      const converted = convertQuartzToUnix(effectiveUnixExpr);
       if (!converted.ok) {
         return {
           text: '',
           warnings: [`Conversion requires manual review: ${converted.reason}`],
         };
       }
-      effectiveUnixExpr = converted.expr;
+      effectiveUnixExpr = stripControlChars(converted.expr).trim();
     }
   }
 
-  const isUtc = i.tz === 'UTC' || i.tz === 'Etc/UTC';
+  const isUtc = safeTz === 'UTC' || safeTz === 'Etc/UTC';
 
   switch (format) {
     case 'kubernetes': {
@@ -65,8 +83,8 @@ kind: CronJob
 metadata:
   name: scheduled-job
 spec:
-  schedule: "${effectiveUnixExpr}"
-  timeZone: "${i.tz}"
+  schedule: ${escapeDoubleQuoted(effectiveUnixExpr)}
+  timeZone: ${escapeDoubleQuoted(safeTz)}
   concurrencyPolicy: Forbid
   successfulJobsHistoryLimit: 3
   failedJobsHistoryLimit: 1
@@ -88,7 +106,7 @@ spec:
     case 'github': {
       if (!isUtc) {
         warnings.push(
-          `GitHub Actions schedules run strictly in UTC; local timezone '${i.tz}' will not apply.`
+          `GitHub Actions schedules run strictly in UTC; local timezone '${safeTz}' will not apply.`
         );
       }
       const workflow = `# GitHub Actions scheduled workflow
@@ -96,12 +114,14 @@ spec:
 name: Scheduled Job
 on:
   schedule:
-    - cron: '${effectiveUnixExpr}'
+    - cron: ${escapeYamlSingleQuoted(effectiveUnixExpr)}
   workflow_dispatch:
 
 jobs:
   cron:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@v4
       - name: Run scheduled task
@@ -112,7 +132,7 @@ jobs:
     case 'vercel': {
       if (!isUtc) {
         warnings.push(
-          `Vercel Cron runs strictly in UTC; local timezone '${i.tz}' will not apply.`
+          `Vercel Cron runs strictly in UTC; local timezone '${safeTz}' will not apply.`
         );
       }
       const json = JSON.stringify(
@@ -133,13 +153,13 @@ jobs:
     case 'eventbridge': {
       if (!isUtc) {
         warnings.push(
-          `AWS EventBridge schedules run strictly in UTC; local timezone '${i.tz}' will not apply.`
+          `AWS EventBridge schedules run strictly in UTC; local timezone '${safeTz}' will not apply.`
         );
       }
 
       // Convert Unix expression to 6-field EventBridge cron: cron(min hour dom mon dow year)
       const asQuartz = convertUnixToQuartz(effectiveUnixExpr);
-      const tokens = asQuartz.split(/\s+/);
+      const tokens = stripControlChars(asQuartz).split(/\s+/);
       const ebCron = `cron(${tokens.slice(1).join(' ')} *)`;
 
       // Check if a rate expression equivalent is possible
@@ -150,12 +170,12 @@ jobs:
 
       if (minStepMatch) {
         const step = parseInt(minStepMatch[1], 10);
-        if (60 % step === 0) {
+        if (step > 0 && 60 % step === 0) {
           rateExpr = `rate(${step} ${step === 1 ? 'minute' : 'minutes'})`;
         }
       } else if (hourStepMatch) {
         const step = parseInt(hourStepMatch[1], 10);
-        if (24 % step === 0) {
+        if (step > 0 && 24 % step === 0) {
           rateExpr = `rate(${step} ${step === 1 ? 'hour' : 'hours'})`;
         }
       } else if (dailyMatch) {
@@ -187,7 +207,7 @@ ${ebCron}`,
     case 'cloudflare-toml': {
       if (!isUtc) {
         warnings.push(
-          `Cloudflare Cron Triggers run strictly in UTC; local timezone '${i.tz}' will not apply.`
+          `Cloudflare Cron Triggers run strictly in UTC; local timezone '${safeTz}' will not apply.`
         );
       }
       const toml = `# Cloudflare Workers configuration
@@ -196,14 +216,14 @@ main = "src/index.ts"
 compatibility_date = "2024-01-01"
 
 [triggers]
-crons = ["${effectiveUnixExpr}"]`;
+crons = [${escapeDoubleQuoted(effectiveUnixExpr)}]`;
       return { text: toml, warnings };
     }
 
     case 'cloudflare-jsonc': {
       if (!isUtc) {
         warnings.push(
-          `Cloudflare Cron Triggers run strictly in UTC; local timezone '${i.tz}' will not apply.`
+          `Cloudflare Cron Triggers run strictly in UTC; local timezone '${safeTz}' will not apply.`
         );
       }
       const jsonc = `// Cloudflare Workers configuration (runs in UTC)
@@ -213,7 +233,7 @@ crons = ["${effectiveUnixExpr}"]`;
   "compatibility_date": "2024-01-01",
   "triggers": {
     "crons": [
-      "${effectiveUnixExpr}"
+      ${escapeDoubleQuoted(effectiveUnixExpr)}
     ]
   }
 }`;

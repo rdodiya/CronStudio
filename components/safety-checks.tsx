@@ -16,13 +16,15 @@ export function SafetyChecks() {
   if (!state.expr.trim()) {
     return (
       <div className="border-2 border-border bg-card p-4 shadow-[4px_4px_0px_var(--border)] font-mono">
-        <div className="flex items-center gap-2 mb-2 pb-1.5 border-b-2 border-border">
-          <Scale className="w-4 h-4 text-foreground" />
-          <h2 className="text-xs font-black uppercase tracking-wider text-foreground">
-            SAFETY & COMPATIBILITY DIAGNOSTICS
+        <div className="flex items-center gap-2 mb-2 pb-2 border-b-2 border-border">
+          <Scale className="w-4 h-4 text-foreground" strokeWidth={1.75} />
+          <h2 className="text-xs font-bold text-foreground">
+            Safety diagnostics
           </h2>
         </div>
-        <p className="text-xs text-muted-foreground">Empty expression. Enter a cron expression above.</p>
+        <p className="text-xs text-muted-foreground">
+          Empty expression. Enter a cron expression above to run diagnostics.
+        </p>
       </div>
     );
   }
@@ -35,34 +37,33 @@ export function SafetyChecks() {
       {/* Header Bar */}
       <div className="p-3 border-b-2 border-border bg-paper flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <Scale className="w-4 h-4 text-foreground" />
-          <h2 className="font-mono text-xs font-black uppercase tracking-wider text-foreground">
-            SAFETY & COMPATIBILITY DIAGNOSTICS
+          <Scale className="w-4 h-4 text-foreground" strokeWidth={1.75} />
+          <h2 className="font-mono text-xs font-bold text-foreground">
+            Safety diagnostics
           </h2>
         </div>
         <span
-          className={`font-mono text-[10px] font-black uppercase border-2 border-border px-1.5 py-0.2 shadow-[1px_1px_0px_var(--border)] ${
+          className={`font-mono text-[11px] font-semibold border border-border px-2 py-0.5 tabular-nums ${
             criticalCount > 0
-              ? 'bg-destructive text-destructive-foreground'
+              ? 'bg-destructive text-destructive-foreground border-destructive'
               : 'bg-primary text-primary-foreground'
           }`}
         >
-          {criticalCount} CRITICAL FAILS
+          {criticalCount} {criticalCount === 1 ? 'error' : 'errors'}
         </span>
       </div>
 
       <div className="p-4 flex flex-col gap-3">
-        {/* Safety Diagnostic Plates */}
         <div className="flex flex-col gap-2.5">
           {safety.length === 0 ? (
-            <div className="flex items-center gap-2.5 p-3 bg-card border-2 border-border shadow-[2px_2px_0px_var(--border)] font-mono text-xs">
-              <CheckCircle2 className="w-4 h-4 text-signal-green shrink-0" />
+            <div className="bench-panel-enter flex items-center gap-2.5 p-3 bg-card border-2 border-border shadow-[2px_2px_0px_var(--border)] font-mono text-xs">
+              <CheckCircle2 className="w-4 h-4 text-signal-green shrink-0" strokeWidth={2} />
               <div>
-                <span className="font-black uppercase text-foreground block">
-                  PRODUCTION CONFINEMENT VERIFIED
+                <span className="font-bold text-foreground block">
+                  No safety issues detected
                 </span>
                 <span className="text-muted-foreground">
-                  Schedule passes all automated safety boundaries and rate limit policies.
+                  Passes interval, DST, and dialect checks.
                 </span>
               </div>
             </div>
@@ -73,9 +74,9 @@ export function SafetyChecks() {
 
               return (
                 <div
-                  key={idx}
+                  key={`${issue.severity}-${issue.field}-${idx}`}
                   data-testid={`safety-${issue.severity}`}
-                  className={`p-3 border-2 font-mono text-xs shadow-[2px_2px_0px_var(--border)] flex flex-col gap-1.5 ${
+                  className={`bench-panel-enter p-3 border-2 font-mono text-xs shadow-[2px_2px_0px_var(--border)] flex flex-col gap-1.5 ${
                     isError
                       ? 'bg-destructive/10 border-destructive text-destructive'
                       : isWarning
@@ -85,29 +86,29 @@ export function SafetyChecks() {
                 >
                   <div className="flex items-center justify-between pb-1 border-b border-border/30">
                     <span
-                      className={`font-black uppercase text-[10px] px-1.5 py-0.2 border ${
+                      className={`font-bold text-[10px] px-1.5 py-0.5 border ${
                         isError
                           ? 'bg-destructive text-destructive-foreground border-destructive'
                           : isWarning
-                          ? 'bg-secondary text-secondary-foreground border-secondary'
+                          ? 'bg-secondary text-secondary-foreground border-border'
                           : 'bg-primary text-primary-foreground border-border'
                       }`}
                     >
-                      {issue.severity.toUpperCase()} ALERT
+                      {issue.severity}
                     </span>
-                    <span className="font-bold text-[10px] text-muted-foreground uppercase">
-                      FIELD: {issue.field}
+                    <span className="text-[11px] text-muted-foreground">
+                      Field: {issue.field}
                     </span>
                   </div>
                   <div className="flex items-start gap-2 pt-0.5">
                     {isError ? (
-                      <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-destructive" />
+                      <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-destructive" strokeWidth={2} />
                     ) : isWarning ? (
-                      <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-secondary" />
+                      <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-secondary-ink" strokeWidth={2} />
                     ) : (
-                      <Info className="w-4 h-4 shrink-0 mt-0.5 text-muted-foreground" />
+                      <Info className="w-4 h-4 shrink-0 mt-0.5 text-muted-foreground" strokeWidth={1.75} />
                     )}
-                    <span className="font-medium leading-relaxed">{issue.message}</span>
+                    <span className="leading-relaxed">{issue.message}</span>
                   </div>
                 </div>
               );
@@ -117,26 +118,26 @@ export function SafetyChecks() {
 
         {/* Dialect Compatibility Badges Grid */}
         {badges.length > 0 && (
-          <div className="p-3 bg-paper border-2 border-border shadow-[2px_2px_0px_var(--border)] flex flex-col gap-2">
-            <span className="font-mono text-[10px] font-black uppercase text-muted-foreground block">
-              ENGINE COMPATIBILITY MATRIX:
+          <div className="p-3 bg-paper border-2 border-border flex flex-col gap-2">
+            <span className="font-mono text-[11px] font-semibold text-muted-foreground block">
+              Engine compatibility
             </span>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
               {badges.map((b, idx) => (
                 <div
                   key={idx}
                   data-testid={b.ok ? 'badge-ok' : 'badge-bad'}
-                  className="flex items-center justify-between bg-card border-2 border-border p-2 font-mono text-xs shadow-[1px_1px_0px_var(--border)]"
+                  className="flex items-center justify-between bg-card border-2 border-border p-2 font-mono text-xs"
                 >
-                  <span className="font-bold text-foreground">{b.label}</span>
+                  <span className="font-medium text-foreground">{b.label}</span>
                   <span
-                    className={`font-mono text-[9px] font-black uppercase px-1.5 py-0.2 border ${
+                    className={`font-mono text-[10px] font-bold px-1.5 py-0.5 border ${
                       b.ok
                         ? 'bg-primary text-primary-foreground border-border'
                         : 'bg-destructive text-destructive-foreground border-destructive'
                     }`}
                   >
-                    {b.ok ? 'COMPATIBLE' : 'INCOMPATIBLE'}
+                    {b.ok ? 'OK' : 'No'}
                   </span>
                 </div>
               ))}

@@ -15,14 +15,14 @@ export function TimezoneSelector() {
   };
 
   return (
-    <div className="flex items-center bg-card border-2 border-border shadow-[2px_2px_0px_var(--border)] px-2 py-1">
+    <div className="flex items-center bg-card border-2 border-border shadow-[2px_2px_0px_var(--border)] px-2.5 py-1.5">
       <label
         htmlFor="timezone-selector"
-        className="font-mono text-[10px] font-black text-muted-foreground uppercase mr-2 shrink-0 select-none"
+        className="font-mono text-[11px] font-semibold text-muted-foreground mr-2 shrink-0 select-none"
       >
-        TIMEZONE:
+        Timezone
       </label>
-      <span className="font-mono text-[10px] font-black bg-primary text-primary-foreground px-1.5 py-0.2 mr-2 border border-border shrink-0 select-none">
+      <span className="font-mono text-[10px] font-bold bg-primary text-primary-foreground px-1.5 py-0.5 mr-2 border border-border shrink-0 select-none">
         {state.tz === 'UTC' ? 'UTC' : 'TZ'}
       </span>
       <input
@@ -31,8 +31,9 @@ export function TimezoneSelector() {
         list="timezones-list"
         value={state.tz}
         onChange={handleTzChange}
-        placeholder="e.g. UTC, America/New_York"
-        className="bg-transparent font-mono text-xs font-bold text-foreground focus:outline-none w-36 sm:w-44"
+        placeholder="UTC, America/New_York"
+        autoComplete="off"
+        className="bg-transparent font-mono text-xs font-semibold text-foreground focus:outline-none w-36 sm:w-44"
       />
       <datalist id="timezones-list">
         {allTzs.map((tz) => (
@@ -40,8 +41,8 @@ export function TimezoneSelector() {
         ))}
       </datalist>
       {meta?.utcOnly && (
-        <span className="ml-1 text-[9px] font-mono font-bold bg-secondary text-secondary-foreground px-1 border border-border shrink-0">
-          UTC ONLY
+        <span className="ml-1.5 text-[10px] font-mono font-bold bg-secondary text-secondary-foreground px-1.5 py-0.5 border border-border shrink-0">
+          UTC only
         </span>
       )}
     </div>

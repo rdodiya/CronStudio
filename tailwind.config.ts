@@ -23,14 +23,17 @@ const config: Config = {
         primary: {
           DEFAULT: 'var(--primary)',
           foreground: 'var(--primary-foreground)',
+          ink: 'var(--primary-ink)',
         },
         secondary: {
           DEFAULT: 'var(--secondary)',
           foreground: 'var(--secondary-foreground)',
+          ink: 'var(--secondary-ink)',
         },
         tertiary: {
           DEFAULT: 'var(--tertiary)',
           foreground: 'var(--tertiary-foreground)',
+          ink: 'var(--tertiary-ink)',
         },
         muted: {
           DEFAULT: 'var(--muted)',

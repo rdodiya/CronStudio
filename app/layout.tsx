@@ -1,24 +1,35 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
+import { Suspense } from 'react';
 import localFont from 'next/font/local';
 import './globals.css';
+import { RegisterSw } from '@/components/register-sw';
+import { ScrollChrome } from '@/components/scroll-chrome';
+import { NavLoader } from '@/components/nav-loader';
 
 const geistSans = localFont({
   src: './fonts/GeistVF.woff',
   variable: '--font-geist-sans',
   weight: '100 900',
+  display: 'swap',
 });
 const geistMono = localFont({
   src: './fonts/GeistMonoVF.woff',
   variable: '--font-geist-mono',
   weight: '100 900',
+  display: 'swap',
 });
 
-import { RegisterSw } from '@/components/register-sw';
+export const viewport: Viewport = {
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#f4f3ef' },
+    { media: '(prefers-color-scheme: dark)', color: '#0c0c0e' },
+  ],
+};
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://cronstudio.dev'),
+  metadataBase: new URL('https://cronstudio.rdodiya.site'),
   title: {
-    default: 'Cron Studio — The Developer-Grade Cron Toolkit',
+    default: 'Cron Studio — Cron Compiler, Explainer & Safety Workbench',
     template: '%s | Cron Studio',
   },
   description:
@@ -35,20 +46,21 @@ export const metadata: Metadata = {
     'cron translator',
   ],
   authors: [{ name: 'Cron Studio' }],
+  referrer: 'strict-origin-when-cross-origin',
   openGraph: {
     type: 'website',
     locale: 'en_US',
-    url: 'https://cronstudio.dev',
+    url: 'https://cronstudio.rdodiya.site',
     siteName: 'Cron Studio',
-    title: 'Cron Studio — The Developer-Grade Cron Toolkit',
+    title: 'Cron Studio — Cron Compiler, Explainer & Safety Workbench',
     description:
-      'Developer-grade cron schedule editor, explainer, visual timeline, daylight saving safety validator, and multi-platform exporter.',
+      'Browser-only cron schedule editor, explainer, visual timeline, daylight saving safety validator, and multi-platform exporter.',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Cron Studio — The Developer-Grade Cron Toolkit',
+    title: 'Cron Studio — Cron Compiler, Explainer & Safety Workbench',
     description:
-      'Developer-grade cron schedule editor, explainer, visual timeline, daylight saving safety validator, and multi-platform exporter.',
+      'Browser-only cron schedule editor, explainer, visual timeline, daylight saving safety validator, and multi-platform exporter.',
   },
 };
 
@@ -62,16 +74,7 @@ export default function RootLayout({
       <head>
         <script
           dangerouslySetInnerHTML={{
-            __html: `
-              try {
-                const t = localStorage.getItem('cs.theme');
-                if (t === 'dark' || (!t && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-                  document.documentElement.classList.add('dark');
-                } else {
-                  document.documentElement.classList.remove('dark');
-                }
-              } catch (_) {}
-            `,
+            __html: `(function(){try{var t=localStorage.getItem('cs.theme');var d=t==='dark'||(t!=='light'&&window.matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.classList.toggle('dark',d);}catch(e){}})();`,
           }}
         />
       </head>
@@ -79,6 +82,10 @@ export default function RootLayout({
         className={`${geistSans.variable} ${geistMono.variable} antialiased min-h-screen bg-background text-foreground`}
       >
         <RegisterSw />
+        <ScrollChrome />
+        <Suspense fallback={null}>
+          <NavLoader />
+        </Suspense>
         {children}
       </body>
     </html>

@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { FAQS } from '@/lib/seo/faqs';
 import { FaqJsonLd } from '@/components/faq-jsonld';
-import { Sparkles, ArrowRight, HelpCircle, CheckCircle2 } from 'lucide-react';
+import { Terminal, ArrowLeft, ArrowRight, HelpCircle, CheckCircle2 } from 'lucide-react';
 
 export const metadata: Metadata = {
   title: 'Quartz Cron Generator — Sub-Second & Enterprise Scheduling',
@@ -18,83 +18,95 @@ export default function QuartzCronGeneratorPage() {
   const faqs = FAQS['/quartz-cron-generator'] || [];
 
   return (
-    <div className="max-w-4xl mx-auto px-4 py-12 space-y-12">
-      <FaqJsonLd faqs={faqs} />
+    <div className="min-h-screen bg-background text-foreground">
+      <div className="max-w-4xl mx-auto px-4 py-10 space-y-10 bench-enter">
+        <FaqJsonLd faqs={faqs} />
 
-      <header className="space-y-4">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-semibold">
-          <Sparkles className="w-3.5 h-3.5" />
-          <span>Quartz Java & Spring Scheduler</span>
-        </div>
-        <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight">
-          Quartz Cron Generator & Explainer
-        </h1>
-        <p className="text-muted-foreground text-base sm:text-lg">
-          Build, validate, and convert enterprise Quartz cron expressions with full support for
-          seconds, question marks (?), nearest weekdays (W), last days (L), and nth weekdays (#).
-        </p>
-      </header>
-
-      {/* Featured Quartz Schedules */}
-      <section className="space-y-4">
-        <h2 className="text-xl font-bold">Common Quartz Patterns</h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          {[
-            { expr: '*/10 * * * * ?', title: 'Every 10 Seconds', text: 'Sub-minute precision execution' },
-            { expr: '0 0 12 L * ?', title: 'Last Day Of Month', text: 'At noon on the final calendar day' },
-            { expr: '0 0 12 15W * ?', title: 'Nearest Weekday to 15th', text: 'Closest business day to the 15th' },
-            { expr: '0 0 12 ? * 6#3', title: 'Third Friday of Month', text: 'At 12:00 on the 3rd Friday' },
-          ].map((item, idx) => (
-            <div key={idx} className="p-4 border rounded-xl bg-card space-y-2">
-              <div className="flex items-center justify-between">
-                <span className="font-semibold text-sm">{item.title}</span>
-                <Link
-                  href={`/?expr=${encodeURIComponent(item.expr)}&dialect=quartz`}
-                  className="text-xs text-primary font-medium hover:underline inline-flex items-center gap-1"
-                >
-                  Inspect <ArrowRight className="w-3 h-3" />
-                </Link>
-              </div>
-              <code className="text-xs font-mono block bg-muted/50 p-1.5 rounded">{item.expr}</code>
-              <p className="text-xs text-muted-foreground">{item.text}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* CTA */}
-      <section className="p-6 border rounded-xl bg-primary/5 space-y-4">
-        <h2 className="text-lg font-bold">Convert Between Unix and Quartz</h2>
-        <p className="text-sm text-muted-foreground">
-          Use Cron Studio to seamlessly translate Quartz schedules into standard Unix crons or
-          vice-versa with automatic conflict detection and warning guidance.
-        </p>
         <Link
-          href="/?dialect=quartz"
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 transition-colors"
+          href="/"
+          className="inline-flex items-center gap-1.5 h-8 px-2.5 bg-card border-2 border-border font-mono text-xs font-semibold shadow-[2px_2px_0px_var(--border)] bench-btn"
         >
-          Open Quartz Generator <ArrowRight className="w-4 h-4" />
+          <ArrowLeft className="w-3.5 h-3.5" strokeWidth={2} />
+          <span>Overview</span>
         </Link>
-      </section>
 
-      {/* FAQs */}
-      <section className="space-y-6">
-        <div className="flex items-center gap-2">
-          <HelpCircle className="w-5 h-5 text-primary" />
-          <h2 className="text-xl font-bold">Frequently Asked Questions</h2>
-        </div>
-        <div className="divide-y border rounded-xl bg-card">
-          {faqs.map((f, i) => (
-            <div key={i} className="p-5 space-y-2">
-              <h3 className="text-sm font-semibold flex items-start gap-2">
-                <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
-                <span>{f.q}</span>
-              </h3>
-              <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed pl-6">{f.a}</p>
-            </div>
-          ))}
-        </div>
-      </section>
+        <header className="space-y-4">
+          <div className="inline-flex items-center gap-2 px-2.5 py-1 bg-primary text-primary-foreground border-2 border-border font-mono text-xs font-semibold shadow-[2px_2px_0px_var(--border)]">
+            <Terminal className="w-3.5 h-3.5" strokeWidth={2} />
+            <span>Quartz Java and Spring</span>
+          </div>
+          <h1 className="text-3xl sm:text-4xl font-bold tracking-[-0.02em] leading-tight">
+            Quartz cron generator and explainer
+          </h1>
+          <p className="text-muted-foreground text-base sm:text-lg leading-relaxed max-w-[65ch]">
+            Build, validate, and convert 6- or 7-field Quartz cron expressions with support for seconds, question marks (?), nearest weekdays (W), last days (L), and nth weekdays (#).
+          </p>
+        </header>
+
+        <section className="space-y-4">
+          <h2 className="text-xl font-bold">Common Quartz patterns</h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {[
+              { expr: '*/10 * * * * ?', title: 'Every 10 seconds', text: 'Sub-minute precision execution' },
+              { expr: '0 0 12 L * ?', title: 'Last day of month', text: 'At noon on the final calendar day' },
+              { expr: '0 0 12 15W * ?', title: 'Nearest weekday to 15th', text: 'Closest business day to the 15th' },
+              { expr: '0 0 12 ? * 6#3', title: 'Third Friday of month', text: 'At 12:00 on the 3rd Friday' },
+            ].map((item) => (
+              <div
+                key={item.expr}
+                className="p-4 border-2 border-border bg-card shadow-[3px_3px_0px_var(--border)] space-y-2.5"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-bold text-sm">{item.title}</span>
+                  <Link
+                    href={`/explain/?expr=${encodeURIComponent(item.expr)}&dialect=quartz`}
+                    className="font-mono text-xs text-primary-ink font-semibold hover:underline inline-flex items-center gap-1"
+                  >
+                    Inspect <ArrowRight className="w-3 h-3" strokeWidth={2} />
+                  </Link>
+                </div>
+                <code className="text-xs font-mono font-semibold block bg-paper border border-border p-2 tabular-nums">
+                  {item.expr}
+                </code>
+                <p className="text-xs text-muted-foreground">{item.text}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section className="p-6 border-2 border-border bg-primary text-primary-foreground shadow-[4px_4px_0px_var(--border)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="space-y-1">
+            <h2 className="text-lg font-bold">Convert between Unix and Quartz</h2>
+            <p className="text-sm text-primary-foreground/85 max-w-[52ch]">
+              Translate Quartz schedules to standard Unix crons with automatic conflict detection and mutual-exclusion guidance.
+            </p>
+          </div>
+          <Link
+            href="/explain/?dialect=quartz"
+            className="inline-flex items-center justify-center gap-2 h-10 px-4 bg-card text-foreground border-2 border-border font-mono text-xs font-bold shadow-[2px_2px_0px_var(--border)] bench-btn shrink-0"
+          >
+            Open Quartz mode <ArrowRight className="w-4 h-4" strokeWidth={2} />
+          </Link>
+        </section>
+
+        <section className="space-y-4">
+          <div className="flex items-center gap-2">
+            <HelpCircle className="w-5 h-5 text-primary-ink" strokeWidth={1.75} />
+            <h2 className="text-xl font-bold">Frequently asked questions</h2>
+          </div>
+          <div className="divide-y-2 divide-border border-2 border-border bg-card shadow-[3px_3px_0px_var(--border)]">
+            {faqs.map((f, i) => (
+              <div key={i} className="p-5 space-y-2">
+                <h3 className="text-sm font-bold flex items-start gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-signal-green shrink-0 mt-0.5" strokeWidth={2} />
+                  <span>{f.q}</span>
+                </h3>
+                <p className="text-sm text-muted-foreground leading-relaxed pl-6">{f.a}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+      </div>
     </div>
   );
 }

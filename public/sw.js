@@ -1,7 +1,18 @@
 // Service Worker for Cron Studio
-const CACHE_NAME = 'cron-studio-v1';
+const CACHE_NAME = 'cron-studio-v2';
 
-const PRECACHE_URLS = ['/', '/explain/', '/explain'];
+const PRECACHE_URLS = ['/', '/explain/'];
+
+function isCacheableResponse(response) {
+  if (!response || response.status !== 200 || response.type !== 'basic') {
+    return false;
+  }
+  const cacheControl = response.headers.get('Cache-Control') || '';
+  if (cacheControl.toLowerCase().includes('no-store')) {
+    return false;
+  }
+  return true;
+}
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -14,11 +25,14 @@ self.addEventListener('install', (event) => {
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then((keys) => {
-      return Promise.all(
-        keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key))
-      );
-    }).then(() => self.clients.claim())
+    caches
+      .keys()
+      .then((keys) =>
+        Promise.all(
+          keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key))
+        )
+      )
+      .then(() => self.clients.claim())
   );
 });
 
@@ -35,6 +49,11 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
+  // Never intercept service worker updates themselves
+  if (url.pathname === '/sw.js') {
+    return;
+  }
+
   // Cache-first strategy for immutable static assets (_next/static)
   if (url.pathname.startsWith('/_next/static/')) {
     event.respondWith(
@@ -43,7 +62,7 @@ self.addEventListener('fetch', (event) => {
           return cachedResponse;
         }
         return fetch(request).then((networkResponse) => {
-          if (networkResponse && networkResponse.status === 200) {
+          if (isCacheableResponse(networkResponse)) {
             const responseToCache = networkResponse.clone();
             caches.open(CACHE_NAME).then((cache) => {
               cache.put(request, responseToCache);
@@ -60,7 +79,7 @@ self.addEventListener('fetch', (event) => {
   event.respondWith(
     fetch(request)
       .then((networkResponse) => {
-        if (networkResponse && networkResponse.status === 200) {
+        if (isCacheableResponse(networkResponse)) {
           const responseToCache = networkResponse.clone();
           caches.open(CACHE_NAME).then((cache) => {
             cache.put(request, responseToCache);
@@ -69,18 +88,15 @@ self.addEventListener('fetch', (event) => {
         return networkResponse;
       })
       .catch(() => {
-        return caches.match(request).then((cachedResponse) => {
+        return caches.match(request, { ignoreSearch: request.mode === 'navigate' }).then((cachedResponse) => {
           if (cachedResponse) {
             return cachedResponse;
           }
           if (request.mode === 'navigate') {
-            return caches.match('/explain/').then((explainRes) => {
-              if (explainRes) return explainRes;
-              return caches.match('/explain').then((expRes2) => {
-                if (expRes2) return expRes2;
-                return caches.match('/');
-              });
-            });
+            if (url.pathname.startsWith('/explain')) {
+              return caches.match('/explain/').then((res) => res || caches.match('/'));
+            }
+            return caches.match('/');
           }
           return new Response('Offline', { status: 503, statusText: 'Offline' });
         });
