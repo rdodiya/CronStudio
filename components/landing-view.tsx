@@ -6,7 +6,6 @@ import { useRouter } from 'next/navigation';
 import {
   Terminal,
   Clock,
-  Shield,
   Globe,
   ArrowRight,
   SlidersHorizontal,
@@ -19,6 +18,7 @@ import { parse, explain } from '@/lib/cron/index';
 import { Dialect } from '@/lib/cron/types';
 import { ThemeToggle } from './theme-toggle';
 import { triggerNavLoader } from './nav-loader';
+import { SiteFooter } from './site-footer';
 
 interface PreviewSample {
   id: string;
@@ -574,17 +574,7 @@ export function LandingView() {
       </main>
 
       {/* Footer */}
-      <footer className="border-t-2 border-border py-6 mt-8 bg-card text-xs text-muted-foreground">
-        <div className="max-w-[1440px] mx-auto px-4 lg:px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div className="flex items-center gap-2 text-foreground font-medium">
-            <Shield className="w-4 h-4 text-signal-green shrink-0" strokeWidth={1.75} />
-            <span>Client-side only — schedules never leave your browser</span>
-          </div>
-          <p className="font-mono">
-            Cron Studio &middot; MIT License
-          </p>
-        </div>
-      </footer>
+      <SiteFooter maxWidthClass="max-w-[1440px]" paddingClass="py-6" />
     </div>
   );
 }

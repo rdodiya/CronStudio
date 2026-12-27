@@ -17,6 +17,7 @@ import { FrequencySummary } from '@/components/frequency-summary';
 import { Timeline } from '@/components/timeline';
 import { Calendar } from '@/components/calendar';
 import { NextRunsTable } from '@/components/next-runs-table';
+import { SiteFooter } from '@/components/site-footer';
 import { Terminal, Shield, Share2, AlertCircle, ArrowLeft } from 'lucide-react';
 
 function CronWorkbench() {
@@ -151,17 +152,7 @@ function CronWorkbench() {
       </main>
 
       {/* Footer */}
-      <footer className="border-t-2 border-border py-5 mt-8 bg-card text-xs text-muted-foreground">
-        <div className="max-w-[1600px] mx-auto px-4 lg:px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div className="flex items-center gap-2 text-foreground font-medium">
-            <Shield className="w-4 h-4 text-signal-green shrink-0" strokeWidth={1.75} />
-            <span>Client-side only — schedules never leave your browser</span>
-          </div>
-          <p className="font-mono">
-            Cron Studio &middot; MIT License
-          </p>
-        </div>
-      </footer>
+      <SiteFooter maxWidthClass="max-w-[1600px]" paddingClass="py-5" />
     </div>
   );
 }
