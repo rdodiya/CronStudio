@@ -1,7 +1,8 @@
 // Service Worker for Cron Studio
-const CACHE_NAME = 'cron-studio-v2';
+const CACHE_NAME = 'cron-studio-v3';
 
 const PRECACHE_URLS = ['/', '/explain/'];
+const STATIC_ASSET_RE = /\/_next\/static\/[^"'\\\s<>)]+/g;
 
 function isCacheableResponse(response) {
   if (!response || response.status !== 200 || response.type !== 'basic') {
@@ -14,11 +15,45 @@ function isCacheableResponse(response) {
   return true;
 }
 
+async function precacheAppShell(cache) {
+  const assetUrls = new Set();
+
+  await Promise.all(
+    PRECACHE_URLS.map(async (pageUrl) => {
+      try {
+        const res = await fetch(pageUrl, { cache: 'reload' });
+        if (!isCacheableResponse(res)) return;
+        await cache.put(pageUrl, res.clone());
+        const html = await res.text();
+        const matches = html.match(STATIC_ASSET_RE);
+        if (matches) {
+          for (const asset of matches) {
+            assetUrls.add(asset);
+          }
+        }
+      } catch {
+        // Best-effort precache
+      }
+    })
+  );
+
+  await Promise.all(
+    Array.from(assetUrls).map(async (assetUrl) => {
+      try {
+        const res = await fetch(assetUrl);
+        if (isCacheableResponse(res)) {
+          await cache.put(assetUrl, res);
+        }
+      } catch {
+        // Best-effort precache
+      }
+    })
+  );
+}
+
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => {
-      return cache.addAll(PRECACHE_URLS).catch(() => {});
-    })
+    caches.open(CACHE_NAME).then((cache) => precacheAppShell(cache))
   );
   self.skipWaiting();
 });

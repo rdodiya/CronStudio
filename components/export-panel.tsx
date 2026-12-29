@@ -69,6 +69,7 @@ export function ExportPanel() {
         </div>
         {exported.text && (
           <CopyButton
+            key={state.format}
             text={exported.text}
             label={`Copy ${state.format}`}
             testId={`copy-${state.format}`}

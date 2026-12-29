@@ -25,6 +25,7 @@ test.describe('Task 14: Critical E2E Workflows', () => {
   test('clicks each preset and verifies valid input and no safety errors', async ({ page }) => {
     await page.goto('/explain');
     const presets = page.locator('button[data-testid^="preset-"]');
+    await expect(presets.first()).toBeVisible();
     const count = await presets.count();
     expect(count).toBeGreaterThan(0);
 
@@ -77,20 +78,36 @@ test.describe('Task 14: Critical E2E Workflows', () => {
       });
     }
     await page.goto('/explain?expr=0+9+*+*+1-5&dialect=unix');
+    await expect(page.getByTestId('export-tab-kubernetes')).toBeVisible();
+
+    const normalize = (s: string) =>
+      s
+        .replace(/\r\n/g, '\n')
+        .split('\n')
+        .map((l) => l.trimEnd())
+        .join('\n')
+        .trim();
 
     const formats = ['kubernetes', 'github', 'vercel', 'eventbridge', 'cloudflare-toml'];
     for (const fmt of formats) {
       const tab = page.getByTestId(`export-tab-${fmt}`);
-      if (await tab.isVisible()) {
-        await tab.click();
-        const copyBtn = page.getByTestId(`copy-${fmt}`);
-        await copyBtn.click();
-        const output = await page.getByTestId('export-output').innerText();
-        const clipboard = await page.evaluate(() => navigator.clipboard.readText());
-        const normalize = (s: string) =>
-          s.replace(/\r\n/g, '\n').split('\n').map((l) => l.trimEnd()).join('\n').trim();
-        expect(normalize(clipboard)).toBe(normalize(output));
-      }
+      await expect(tab).toBeVisible();
+      await tab.click();
+      await expect(tab).toHaveAttribute('aria-selected', 'true');
+
+      const exportOutput = page.getByTestId('export-output');
+      await expect(exportOutput).toBeVisible();
+      await expect(exportOutput).not.toHaveText(/^\s*$/);
+
+      const copyBtn = page.getByTestId(`copy-${fmt}`);
+      await expect(copyBtn).toBeVisible();
+      await copyBtn.click();
+      await expect(copyBtn).toContainText('Copied');
+
+      const output = await exportOutput.innerText();
+      await expect
+        .poll(async () => normalize(await page.evaluate(() => navigator.clipboard.readText())))
+        .toBe(normalize(output));
     }
   });
 

@@ -18,10 +18,15 @@ import { Timeline } from '@/components/timeline';
 import { Calendar } from '@/components/calendar';
 import { NextRunsTable } from '@/components/next-runs-table';
 import { SiteFooter } from '@/components/site-footer';
+import ExplainLoading from './loading';
 import { Terminal, Shield, Share2, AlertCircle, ArrowLeft } from 'lucide-react';
 
 function CronWorkbench() {
-  const { state, nowIssue, liveParse, analysis } = useCron();
+  const { state, nowIssue, liveParse, analysis, hasHydrated } = useCron();
+
+  if (!hasHydrated) {
+    return <ExplainLoading />;
+  }
 
   const errorCount = analysis.safety.filter((s) => s.severity === 'error').length;
   const warningCount = analysis.safety.filter((s) => s.severity === 'warning').length;

@@ -111,6 +111,7 @@ export interface CronContextValue {
   analysis: Analysis;
   pending: boolean;
   nowIssue: string | null;
+  hasHydrated: boolean;
 }
 
 export const CronContext = createContext<CronContextValue | null>(null);
@@ -225,8 +226,9 @@ export function CronProvider({
       analysis,
       pending,
       nowIssue,
+      hasHydrated,
     }),
-    [state, liveParse, analysis, pending, nowIssue]
+    [state, liveParse, analysis, pending, nowIssue, hasHydrated]
   );
 
   return (
