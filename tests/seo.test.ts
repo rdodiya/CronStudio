@@ -58,13 +58,18 @@ describe('Task 13: SEO expressions and metadata', () => {
     }
   });
 
-  it('sitemap returns 36 URLs and every landing path exists on disk', () => {
+  it('sitemap returns 37 trailing-slash URLs and every landing path exists on disk', () => {
     const entries = sitemap();
-    expect(entries).toHaveLength(36); // 1 root + 5 landing + 30 slug pages
+    expect(entries).toHaveLength(37); // 1 root + 1 workbench + 5 landing + 30 slug pages
+
+    for (const entry of entries) {
+      expect(entry.url.endsWith('/'), `Expected trailing slash on ${entry.url}`).toBe(true);
+    }
 
     const appDir = path.resolve(process.cwd(), 'app');
 
     const expectedLandingDirs = [
+      'explain',
       'cron-expression-explainer',
       'quartz-cron-generator',
       'kubernetes-cronjob-schedule-generator',

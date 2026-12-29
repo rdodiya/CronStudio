@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   description:
     'Build and validate AWS EventBridge and CloudWatch cron(min hrs dom mon dow year) and rate(N unit) expressions with UTC compliance checks.',
   alternates: {
-    canonical: '/aws-eventbridge-cron-expression',
+    canonical: '/aws-eventbridge-cron-expression/',
   },
 };
 

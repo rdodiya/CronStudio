@@ -1,7 +1,7 @@
 import React from 'react';
 import { FaqItem } from '@/lib/seo/faqs';
 
-function serializeJsonLd(data: unknown): string {
+export function serializeJsonLd(data: unknown): string {
   return JSON.stringify(data)
     .replace(/</g, '\\u003c')
     .replace(/>/g, '\\u003e')

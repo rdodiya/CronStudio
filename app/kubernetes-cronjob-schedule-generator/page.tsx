@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   description:
     'Generate production-ready Kubernetes batch/v1 CronJob manifests with timeZone support, concurrency policies, and restart guarantees.',
   alternates: {
-    canonical: '/kubernetes-cronjob-schedule-generator',
+    canonical: '/kubernetes-cronjob-schedule-generator/',
   },
 };
 

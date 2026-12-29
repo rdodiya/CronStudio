@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   description:
     'Calculate the next 25, 50, or 100 execution dates for any cron schedule with local and UTC times side-by-side and Daylight Saving Time shift warnings.',
   alternates: {
-    canonical: '/cron-next-run-calculator',
+    canonical: '/cron-next-run-calculator/',
   },
 };
 

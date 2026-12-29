@@ -29,7 +29,7 @@ export function generateMetadata({ params }: Props): Metadata {
     title: `${item.title} — Schedule Explainer & Next Runs`,
     description: `${item.blurb} Full plain-English breakdown, next execution dates in UTC and local time, and platform exporters for ${item.expr}.`,
     alternates: {
-      canonical: `/cron-expression/${item.slug}`,
+      canonical: `/cron-expression/${item.slug}/`,
     },
   };
 }

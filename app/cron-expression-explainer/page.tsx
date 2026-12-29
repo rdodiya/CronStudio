@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   description:
     'Free developer-grade cron expression explainer. Translate any standard Unix or Quartz cron syntax into plain English with Daylight Saving Time safety checks.',
   alternates: {
-    canonical: '/cron-expression-explainer',
+    canonical: '/cron-expression-explainer/',
   },
 };
 

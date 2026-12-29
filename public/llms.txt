@@ -1,0 +1,59 @@
+# Cron Studio
+
+> Interactive, browser-only cron expression compiler, plain-English explainer, multi-dialect converter, DST-aware safety validator, and infrastructure exporter.
+
+- Website: https://cronstudio.rdodiya.site/
+- Interactive Workbench: https://cronstudio.rdodiya.site/explain/
+- Privacy: 100% client-side execution; no backend required.
+- Supported dialects: Unix (5-field), Quartz (6- and 7-field with seconds, `L`, `W`, `#`), Kubernetes (`batch/v1` CronJob), AWS EventBridge (`cron(...)` and `rate(...)`).
+- Export formats: Kubernetes CronJob YAML, GitHub Actions, Vercel Cron, AWS EventBridge, Cloudflare Workers TOML, and Cloudflare Workers JSONC.
+- Key safety checks: Daylight Saving Time (DST) skipped/repeated hour detection, timezone conversion across IANA timezones, interactive timeline, monthly calendar matrix, and next-run calculator.
+
+## Tools & Guides
+
+- [Overview](https://cronstudio.rdodiya.site/): Interactive preview and feature overview.
+- [Cron Workbench](https://cronstudio.rdodiya.site/explain/): Full cron editor, visual builder, safety checks, timeline, calendar, exporters, and shareable URL state.
+- [Cron Expression Explainer](https://cronstudio.rdodiya.site/cron-expression-explainer/): Translate Unix or Quartz cron expressions into plain English with DST checks.
+- [Quartz Cron Generator](https://cronstudio.rdodiya.site/quartz-cron-generator/): Build and validate 6- or 7-field Quartz expressions (`L`, `W`, `#`, `?`) and convert with Unix.
+- [Kubernetes CronJob Schedule Generator](https://cronstudio.rdodiya.site/kubernetes-cronjob-schedule-generator/): Generate `batch/v1` CronJob YAML manifests with `timeZone` and concurrency settings.
+- [Cron Next Run Calculator](https://cronstudio.rdodiya.site/cron-next-run-calculator/): Calculate upcoming execution times in local and UTC timezones side by side.
+- [AWS EventBridge Cron & Rate Expression Generator](https://cronstudio.rdodiya.site/aws-eventbridge-cron-expression/): Build and validate 6-field UTC `cron(...)` and `rate(...)` expressions.
+
+## Common Cron Expression Reference
+
+- [Every minute (`* * * * *`)](https://cronstudio.rdodiya.site/cron-expression/every-minute/)
+- [Every 5 minutes (`*/5 * * * *`)](https://cronstudio.rdodiya.site/cron-expression/every-5-minutes/)
+- [Every 10 minutes (`*/10 * * * *`)](https://cronstudio.rdodiya.site/cron-expression/every-10-minutes/)
+- [Every 15 minutes (`*/15 * * * *`)](https://cronstudio.rdodiya.site/cron-expression/every-15-minutes/)
+- [Every 30 minutes (`*/30 * * * *`)](https://cronstudio.rdodiya.site/cron-expression/every-30-minutes/)
+- [Every 15 minutes during business hours (`*/15 9-18 * * 1-5`)](https://cronstudio.rdodiya.site/cron-expression/every-15-minutes-business-hours/)
+- [Every hour (`0 * * * *`)](https://cronstudio.rdodiya.site/cron-expression/every-hour/)
+- [Every 2 hours (`0 */2 * * *`)](https://cronstudio.rdodiya.site/cron-expression/every-2-hours/)
+- [Every 6 hours (`0 */6 * * *`)](https://cronstudio.rdodiya.site/cron-expression/every-6-hours/)
+- [Every 12 hours (`0 */12 * * *`)](https://cronstudio.rdodiya.site/cron-expression/every-12-hours/)
+- [Daily at midnight (`0 0 * * *`)](https://cronstudio.rdodiya.site/cron-expression/every-day-at-midnight/)
+- [Daily at 1:00 AM (`0 1 * * *`)](https://cronstudio.rdodiya.site/cron-expression/every-day-at-1am/)
+- [Daily at 9:00 AM (`0 9 * * *`)](https://cronstudio.rdodiya.site/cron-expression/every-day-at-9am/)
+- [Weekdays at 9:00 AM (`0 9 * * 1-5`)](https://cronstudio.rdodiya.site/cron-expression/weekdays-at-9am/)
+- [Every Monday at 9:00 AM (`0 9 * * 1`)](https://cronstudio.rdodiya.site/cron-expression/every-monday-at-9am/)
+- [Every Friday at 5:00 PM (`0 17 * * 5`)](https://cronstudio.rdodiya.site/cron-expression/every-friday-at-5pm/)
+- [Weekends at midnight (`0 0 * * 6,0`)](https://cronstudio.rdodiya.site/cron-expression/weekends-at-midnight/)
+- [Weekends at noon (`0 12 * * 6,0`)](https://cronstudio.rdodiya.site/cron-expression/weekends-at-noon/)
+- [First day of month (`0 0 1 * *`)](https://cronstudio.rdodiya.site/cron-expression/first-day-of-month/)
+- [15th of every month (`0 0 15 * *`)](https://cronstudio.rdodiya.site/cron-expression/15th-of-every-month/)
+- [First day of year (`0 0 1 1 *`)](https://cronstudio.rdodiya.site/cron-expression/first-day-of-year/)
+- [Quarterly first day (`0 0 1 1,4,7,10 *`)](https://cronstudio.rdodiya.site/cron-expression/quarterly-first-day/)
+- [Quartz: every 30 seconds (`*/30 * * * * ?`)](https://cronstudio.rdodiya.site/cron-expression/quartz-every-30-seconds/)
+- [Quartz: last day of month (`0 0 12 L * ?`)](https://cronstudio.rdodiya.site/cron-expression/quartz-last-day-of-month/)
+- [Quartz: nearest weekday to 15th (`0 0 12 15W * ?`)](https://cronstudio.rdodiya.site/cron-expression/quartz-nearest-weekday-15th/)
+- [Quartz: third Friday of month (`0 0 12 ? * 6#3`)](https://cronstudio.rdodiya.site/cron-expression/quartz-third-friday-of-month/)
+- [Kubernetes: nightly backup (`0 2 * * *`)](https://cronstudio.rdodiya.site/cron-expression/kubernetes-nightly-backup/)
+- [Kubernetes: hourly cleanup (`0 * * * *`)](https://cronstudio.rdodiya.site/cron-expression/kubernetes-hourly-cleanup/)
+- [AWS EventBridge: rate 5 minutes (`rate(5 minutes)`)](https://cronstudio.rdodiya.site/cron-expression/eventbridge-rate-5-minutes/)
+- [AWS EventBridge: daily 8 AM UTC (`cron(0 8 ? * * *)`)](https://cronstudio.rdodiya.site/cron-expression/eventbridge-daily-8am/)
+
+## Deep-Link Format
+
+Open any schedule directly in the workbench using query parameters:
+- `https://cronstudio.rdodiya.site/explain/?expr=0%209%20*%20*%201-5&dialect=unix&tz=UTC`
+- Supported `format` values: `kubernetes`, `github`, `vercel`, `eventbridge`, `cloudflare-toml`, `cloudflare-jsonc`.

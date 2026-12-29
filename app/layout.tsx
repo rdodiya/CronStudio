@@ -50,17 +50,26 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website',
     locale: 'en_US',
-    url: 'https://cronstudio.rdodiya.site',
+    url: 'https://cronstudio.rdodiya.site/',
     siteName: 'Cron Studio',
     title: 'Cron Studio — Cron Compiler, Explainer & Safety Workbench',
     description:
       'Browser-only cron schedule editor, explainer, visual timeline, daylight saving safety validator, and multi-platform exporter.',
+    images: [
+      {
+        url: '/og-image.png',
+        width: 1200,
+        height: 630,
+        alt: 'Cron Studio — Cron Compiler, Explainer & Safety Workbench',
+      },
+    ],
   },
   twitter: {
     card: 'summary_large_image',
     title: 'Cron Studio — Cron Compiler, Explainer & Safety Workbench',
     description:
       'Browser-only cron schedule editor, explainer, visual timeline, daylight saving safety validator, and multi-platform exporter.',
+    images: ['/og-image.png'],
   },
 };
 
@@ -87,6 +96,13 @@ export default function RootLayout({
           <NavLoader />
         </Suspense>
         {children}
+        {/* Cloudflare Web Analytics */}
+        <script
+          type="module"
+          defer
+          src="https://static.cloudflareinsights.com/beacon.min.js"
+          data-cf-beacon='{"token": "8e04a212935f4caea28ab6ff0f763c54"}'
+        />
       </body>
     </html>
   );

@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   description:
     'Generate and validate 6 or 7 field Quartz cron expressions. Supports seconds, L, W, # symbols, and bidirectional conversion with Unix cron.',
   alternates: {
-    canonical: '/quartz-cron-generator',
+    canonical: '/quartz-cron-generator/',
   },
 };
 
