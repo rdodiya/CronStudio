@@ -15,13 +15,13 @@ import { Input } from './ui/input';
 import { SlidersHorizontal } from 'lucide-react';
 
 const WEEKDAYS = [
-  { val: 1, label: 'MON', qtz: 2 },
-  { val: 2, label: 'TUE', qtz: 3 },
-  { val: 3, label: 'WED', qtz: 4 },
-  { val: 4, label: 'THU', qtz: 5 },
-  { val: 5, label: 'FRI', qtz: 6 },
-  { val: 6, label: 'SAT', qtz: 7 },
-  { val: 0, label: 'SUN', qtz: 1 },
+  { val: 1, label: 'Mon', qtz: 2 },
+  { val: 2, label: 'Tue', qtz: 3 },
+  { val: 3, label: 'Wed', qtz: 4 },
+  { val: 4, label: 'Thu', qtz: 5 },
+  { val: 5, label: 'Fri', qtz: 6 },
+  { val: 6, label: 'Sat', qtz: 7 },
+  { val: 0, label: 'Sun', qtz: 1 },
 ];
 
 function getPresetTestId(preset: { id: string; label: string }): string {
@@ -55,58 +55,41 @@ export function VisualBuilder() {
   }, [state.expr]);
 
   const handleFrequencyChange = (freq: BuilderState['frequency']) => {
-    if (freq === 'custom') {
-      return;
-    }
-    const nextState: BuilderState = {
-      ...builderState,
-      frequency: freq,
-    };
+    if (freq === 'custom') return;
+    const nextState: BuilderState = { ...builderState, frequency: freq };
     let newExpr = builderToExpr(nextState);
-    if (isQuartz) {
-      newExpr = convertUnixToQuartz(newExpr);
-    }
+    if (isQuartz) newExpr = convertUnixToQuartz(newExpr);
     dispatch({ type: 'SET_EXPR', expr: newExpr });
   };
 
   const updateBuilder = (patch: Partial<BuilderState>) => {
-    const nextState: BuilderState = {
-      ...builderState,
-      ...patch,
-    };
+    const nextState: BuilderState = { ...builderState, ...patch };
     let newExpr = builderToExpr(nextState);
-    if (isQuartz) {
-      newExpr = convertUnixToQuartz(newExpr);
-    }
+    if (isQuartz) newExpr = convertUnixToQuartz(newExpr);
     dispatch({ type: 'SET_EXPR', expr: newExpr });
   };
 
   const handlePresetClick = (presetExpr: string) => {
     let expr = presetExpr;
-    if (isQuartz) {
-      expr = convertUnixToQuartz(presetExpr);
-    }
+    if (isQuartz) expr = convertUnixToQuartz(presetExpr);
     dispatch({ type: 'SET_EXPR', expr });
   };
 
   const toggleWeekday = (day: number) => {
     const current = builderState.weekdays;
-    let next: number[];
-    if (current.includes(day)) {
-      next = current.filter((d) => d !== day);
-    } else {
-      next = [...current, day].sort((a, b) => a - b);
-    }
+    const next = current.includes(day)
+      ? current.filter((d) => d !== day)
+      : [...current, day].sort((a, b) => a - b);
     updateBuilder({ weekdays: next });
   };
 
   const cadenceTabs: { id: BuilderState['frequency']; label: string }[] = [
-    { id: 'minutes', label: 'MINUTES' },
-    { id: 'hourly', label: 'HOURLY' },
-    { id: 'daily', label: 'DAILY' },
-    { id: 'weekly', label: 'WEEKLY' },
-    { id: 'monthly', label: 'MONTHLY' },
-    { id: 'custom', label: 'CUSTOM' },
+    { id: 'minutes', label: 'Minutes' },
+    { id: 'hourly', label: 'Hourly' },
+    { id: 'daily', label: 'Daily' },
+    { id: 'weekly', label: 'Weekly' },
+    { id: 'monthly', label: 'Monthly' },
+    { id: 'custom', label: 'Custom' },
   ];
 
   return (
@@ -114,22 +97,22 @@ export function VisualBuilder() {
       {/* Header */}
       <div className="p-3 border-b-2 border-border bg-paper flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <SlidersHorizontal className="w-4 h-4 text-foreground" />
-          <h2 className="font-mono text-xs font-black uppercase tracking-wider text-foreground">
-            QUARTZ-AWARE VISUAL BUILDER & SYNTHESIZER
+          <SlidersHorizontal className="w-4 h-4 text-foreground" strokeWidth={1.75} />
+          <h2 className="font-mono text-xs font-bold text-foreground">
+            Visual builder
           </h2>
         </div>
-        <span className="font-mono text-[10px] font-black uppercase bg-primary text-primary-foreground border-2 border-border px-1.5 py-0.2 shadow-[1px_1px_0px_var(--border)]">
-          INTERACTIVE COMPILER
+        <span className="font-mono text-[10px] font-semibold bg-card text-muted-foreground border border-border px-1.5 py-0.5">
+          Two-way sync
         </span>
       </div>
 
       <div className="p-4 flex flex-col gap-4">
         {/* Preset Buttons */}
-        <div className="flex flex-col gap-1.5">
-          <label className="font-mono text-[10px] font-extrabold uppercase text-muted-foreground block">
-            PRESET QUICK-SEED BANK
-          </label>
+        <div className="flex flex-col gap-2">
+          <span className="font-mono text-[11px] font-semibold text-muted-foreground block">
+            Presets
+          </span>
           <div className="flex flex-wrap gap-1.5">
             {PRESETS.filter((p) => p.id !== 'custom').map((p) => {
               const isActive = state.expr.trim() === p.expr.trim();
@@ -140,9 +123,7 @@ export function VisualBuilder() {
                   size="sm"
                   data-testid={getPresetTestId(p)}
                   onClick={() => handlePresetClick(p.expr)}
-                  className={`font-mono text-[11px] font-bold ${
-                    isActive ? 'bg-primary text-primary-foreground font-black' : ''
-                  }`}
+                  className="font-mono text-[11px] font-semibold"
                 >
                   {p.label}
                 </Button>
@@ -152,10 +133,10 @@ export function VisualBuilder() {
         </div>
 
         {/* Cadence Selection Tabs */}
-        <div className="flex flex-col gap-1.5 pt-2 border-t-2 border-border">
-          <label className="font-mono text-[10px] font-extrabold uppercase text-muted-foreground block">
-            CADENCE SELECTION
-          </label>
+        <div className="flex flex-col gap-2 pt-3 border-t-2 border-border">
+          <span className="font-mono text-[11px] font-semibold text-muted-foreground block">
+            Cadence
+          </span>
           <div className="grid grid-cols-3 sm:grid-cols-6 gap-1.5">
             {cadenceTabs.map((tab) => {
               const isSelected = builderState.frequency === tab.id;
@@ -164,7 +145,7 @@ export function VisualBuilder() {
                   key={tab.id}
                   type="button"
                   onClick={() => handleFrequencyChange(tab.id)}
-                  className={`py-1.5 px-2 font-mono text-[11px] font-black uppercase border-2 border-border shadow-[2px_2px_0px_var(--border)] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none transition-none ${
+                  className={`py-1.5 px-2 font-mono text-[11px] font-semibold border-2 border-border shadow-[2px_2px_0px_var(--border)] bench-btn ${
                     isSelected
                       ? 'bg-primary text-primary-foreground'
                       : 'bg-card text-foreground hover:bg-muted'
@@ -176,7 +157,6 @@ export function VisualBuilder() {
             })}
           </div>
 
-          {/* Hidden select for contract test compatibility */}
           <select
             id="frequency-select"
             data-testid="frequency-select"
@@ -196,154 +176,157 @@ export function VisualBuilder() {
           </select>
         </div>
 
-        {/* Minutes controls */}
         {builderState.frequency === 'minutes' && (
-          <div className="p-3 bg-paper border-2 border-border flex items-center gap-2 font-mono text-xs">
-            <span className="font-bold">EVERY</span>
+          <div className="bench-panel-enter p-3 bg-paper border-2 border-border flex items-center gap-2 font-mono text-xs">
+            <span className="font-semibold">Every</span>
             <Input
               type="number"
               min={1}
               max={59}
               value={builderState.everyN}
               onChange={(e) => updateBuilder({ everyN: Number(e.target.value) || 1 })}
-              className="w-16 h-8 text-center font-black"
+              className="w-16 h-8 text-center font-bold tabular-nums"
             />
-            <span className="font-bold">MINUTES</span>
+            <span className="font-semibold">minutes</span>
           </div>
         )}
 
-        {/* Hourly controls */}
         {builderState.frequency === 'hourly' && (
-          <div className="p-3 bg-paper border-2 border-border flex flex-wrap items-center gap-2 font-mono text-xs">
-            <span className="font-bold">AT MINUTE</span>
+          <div className="bench-panel-enter p-3 bg-paper border-2 border-border flex flex-wrap items-center gap-2 font-mono text-xs">
+            <span className="font-semibold">At minute</span>
             <Input
               type="number"
               min={0}
               max={59}
               value={builderState.minute}
               onChange={(e) => updateBuilder({ minute: Number(e.target.value) || 0 })}
-              className="w-16 h-8 text-center font-black"
+              className="w-16 h-8 text-center font-bold tabular-nums"
             />
-            <span className="font-bold">EVERY</span>
+            <span className="font-semibold">every</span>
             <Input
               type="number"
               min={1}
               max={23}
               value={builderState.everyN}
               onChange={(e) => updateBuilder({ everyN: Number(e.target.value) || 1 })}
-              className="w-16 h-8 text-center font-black"
+              className="w-16 h-8 text-center font-bold tabular-nums"
             />
-            <span className="font-bold">HOUR(S)</span>
+            <span className="font-semibold">hour(s)</span>
           </div>
         )}
 
-        {/* Daily execution time */}
         {builderState.frequency === 'daily' && (
-          <div className="p-3 bg-paper border-2 border-border flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="bench-panel-enter p-3 bg-paper border-2 border-border flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <span className="font-mono text-[11px] font-black uppercase text-foreground block">
-                TRIGGER EXECUTION TIME
+              <span className="font-mono text-xs font-semibold text-foreground block">
+                Execution time
               </span>
-              <span className="font-mono text-[10px] text-muted-foreground">
-                24-hour timestamp specification ({state.tz})
+              <span className="font-mono text-[11px] text-muted-foreground">
+                24-hour clock ({state.tz})
               </span>
             </div>
-            <div className="flex items-center gap-1 font-mono text-lg font-black bg-card border-2 border-border p-1 shadow-[2px_2px_0px_var(--border)]">
+            <div className="flex items-center gap-1 font-mono text-lg font-bold bg-card border-2 border-border p-1 shadow-[2px_2px_0px_var(--border)]">
               <Input
                 type="number"
                 min={0}
                 max={23}
+                aria-label="Hour"
                 value={builderState.hour}
                 onChange={(e) => updateBuilder({ hour: Number(e.target.value) || 0 })}
-                className="w-12 h-7 text-center font-black border-none shadow-none text-base p-0"
+                className="w-12 h-7 text-center font-bold border-none shadow-none text-base p-0 tabular-nums"
               />
               <span>:</span>
               <Input
                 type="number"
                 min={0}
                 max={59}
+                aria-label="Minute"
                 value={builderState.minute}
                 onChange={(e) => updateBuilder({ minute: Number(e.target.value) || 0 })}
-                className="w-12 h-7 text-center font-black border-none shadow-none text-base p-0"
+                className="w-12 h-7 text-center font-bold border-none shadow-none text-base p-0 tabular-nums"
               />
             </div>
           </div>
         )}
 
-        {/* Monthly controls */}
         {builderState.frequency === 'monthly' && (
-          <div className="p-3 bg-paper border-2 border-border flex flex-wrap items-center gap-2 font-mono text-xs">
-            <span className="font-bold">ON DAY</span>
+          <div className="bench-panel-enter p-3 bg-paper border-2 border-border flex flex-wrap items-center gap-2 font-mono text-xs">
+            <span className="font-semibold">On day</span>
             <Input
               type="number"
               min={1}
               max={31}
               value={builderState.dayOfMonth}
               onChange={(e) => updateBuilder({ dayOfMonth: Number(e.target.value) || 1 })}
-              className="w-16 h-8 text-center font-black"
+              className="w-16 h-8 text-center font-bold tabular-nums"
             />
-            <span className="font-bold">AT</span>
+            <span className="font-semibold">at</span>
             <Input
               type="number"
               min={0}
               max={23}
+              aria-label="Hour"
               value={builderState.hour}
               onChange={(e) => updateBuilder({ hour: Number(e.target.value) || 0 })}
-              className="w-14 h-8 text-center font-black"
+              className="w-14 h-8 text-center font-bold tabular-nums"
             />
-            <span className="font-black">:</span>
+            <span className="font-bold">:</span>
             <Input
               type="number"
               min={0}
               max={59}
+              aria-label="Minute"
               value={builderState.minute}
               onChange={(e) => updateBuilder({ minute: Number(e.target.value) || 0 })}
-              className="w-14 h-8 text-center font-black"
+              className="w-14 h-8 text-center font-bold tabular-nums"
             />
           </div>
         )}
 
-        {/* Weekly Day-of-Week strip */}
         {builderState.frequency === 'weekly' && (
-          <div data-testid="weekday-checkboxes" className="flex flex-col gap-3 pt-2 border-t-2 border-border">
+          <div
+            data-testid="weekday-checkboxes"
+            className="bench-panel-enter flex flex-col gap-3 pt-3 border-t-2 border-border"
+          >
             <div className="p-3 bg-paper border-2 border-border flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <span className="font-mono text-[11px] font-black uppercase text-foreground block">
-                  TRIGGER EXECUTION TIME
+                <span className="font-mono text-xs font-semibold text-foreground block">
+                  Execution time
                 </span>
-                <span className="font-mono text-[10px] text-muted-foreground">
-                  Executed on selected active days ({state.tz})
+                <span className="font-mono text-[11px] text-muted-foreground">
+                  Selected days ({state.tz})
                 </span>
               </div>
-              <div className="flex items-center gap-1 font-mono text-lg font-black bg-card border-2 border-border p-1 shadow-[2px_2px_0px_var(--border)]">
+              <div className="flex items-center gap-1 font-mono text-lg font-bold bg-card border-2 border-border p-1 shadow-[2px_2px_0px_var(--border)]">
                 <Input
                   type="number"
                   min={0}
                   max={23}
+                  aria-label="Hour"
                   value={builderState.hour}
                   onChange={(e) => updateBuilder({ hour: Number(e.target.value) || 0 })}
-                  className="w-12 h-7 text-center font-black border-none shadow-none text-base p-0"
+                  className="w-12 h-7 text-center font-bold border-none shadow-none text-base p-0 tabular-nums"
                 />
                 <span>:</span>
                 <Input
                   type="number"
                   min={0}
                   max={59}
+                  aria-label="Minute"
                   value={builderState.minute}
                   onChange={(e) => updateBuilder({ minute: Number(e.target.value) || 0 })}
-                  className="w-12 h-7 text-center font-black border-none shadow-none text-base p-0"
+                  className="w-12 h-7 text-center font-bold border-none shadow-none text-base p-0 tabular-nums"
                 />
               </div>
             </div>
 
-            {/* 7-Day Tactile Switch Row */}
             <div className="p-3 bg-paper border-2 border-border flex flex-col gap-2">
               <div className="flex items-center justify-between">
-                <span className="font-mono text-[11px] font-black uppercase text-foreground">
-                  WEEKDAY SELECTION ({isQuartz ? 'QUARTZ 1=SUN..7=SAT' : 'UNIX 0=SUN..6=SAT'})
+                <span className="font-mono text-[11px] font-semibold text-foreground">
+                  Weekdays ({isQuartz ? 'Quartz 1=Sun..7=Sat' : 'Unix 0=Sun..6=Sat'})
                 </span>
-                <span className="font-mono text-[10px] font-bold bg-card border border-border px-1.5 py-0.2">
-                  {builderState.weekdays.length} Active Days
+                <span className="font-mono text-[11px] text-muted-foreground tabular-nums">
+                  {builderState.weekdays.length} active
                 </span>
               </div>
               <div className="grid grid-cols-7 gap-1.5">
@@ -354,20 +337,18 @@ export function VisualBuilder() {
                       key={day.val}
                       type="button"
                       data-testid={`weekday-checkbox-${day.val}`}
+                      aria-pressed={isChecked}
                       onClick={() => toggleWeekday(day.val)}
-                      className={`p-2 border-2 border-border flex flex-col items-center shadow-[2px_2px_0px_var(--border)] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none transition-none ${
+                      className={`p-2 border-2 border-border flex flex-col items-center shadow-[2px_2px_0px_var(--border)] bench-btn ${
                         isChecked
-                          ? 'bg-primary text-primary-foreground font-black'
+                          ? 'bg-primary text-primary-foreground font-bold'
                           : 'bg-card text-muted-foreground hover:text-foreground'
                       }`}
                     >
-                      <span className="font-mono text-[9px] font-bold uppercase opacity-70">
+                      <span className="font-mono text-[9px] opacity-75 tabular-nums">
                         {isQuartz ? day.qtz : day.val}
                       </span>
-                      <span className="font-mono text-xs font-black">{day.label}</span>
-                      <span className="font-mono text-[8px] uppercase font-bold mt-0.5">
-                        {isChecked ? 'ACTIVE' : 'OFF'}
-                      </span>
+                      <span className="font-mono text-xs font-bold">{day.label}</span>
                     </button>
                   );
                 })}

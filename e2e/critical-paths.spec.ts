@@ -25,6 +25,7 @@ test.describe('Task 14: Critical E2E Workflows', () => {
   test('clicks each preset and verifies valid input and no safety errors', async ({ page }) => {
     await page.goto('/explain');
     const presets = page.locator('button[data-testid^="preset-"]');
+    await expect(presets.first()).toBeVisible();
     const count = await presets.count();
     expect(count).toBeGreaterThan(0);
 
@@ -77,20 +78,36 @@ test.describe('Task 14: Critical E2E Workflows', () => {
       });
     }
     await page.goto('/explain?expr=0+9+*+*+1-5&dialect=unix');
+    await expect(page.getByTestId('export-tab-kubernetes')).toBeVisible();
+
+    const normalize = (s: string) =>
+      s
+        .replace(/\r\n/g, '\n')
+        .split('\n')
+        .map((l) => l.trimEnd())
+        .join('\n')
+        .trim();
 
     const formats = ['kubernetes', 'github', 'vercel', 'eventbridge', 'cloudflare-toml'];
     for (const fmt of formats) {
       const tab = page.getByTestId(`export-tab-${fmt}`);
-      if (await tab.isVisible()) {
-        await tab.click();
-        const copyBtn = page.getByTestId(`copy-${fmt}`);
-        await copyBtn.click();
-        const output = await page.getByTestId('export-output').innerText();
-        const clipboard = await page.evaluate(() => navigator.clipboard.readText());
-        const normalize = (s: string) =>
-          s.replace(/\r\n/g, '\n').split('\n').map((l) => l.trimEnd()).join('\n').trim();
-        expect(normalize(clipboard)).toBe(normalize(output));
-      }
+      await expect(tab).toBeVisible();
+      await tab.click();
+      await expect(tab).toHaveAttribute('aria-selected', 'true');
+
+      const exportOutput = page.getByTestId('export-output');
+      await expect(exportOutput).toBeVisible();
+      await expect(exportOutput).not.toHaveText(/^\s*$/);
+
+      const copyBtn = page.getByTestId(`copy-${fmt}`);
+      await expect(copyBtn).toBeVisible();
+      await copyBtn.click();
+      await expect(copyBtn).toContainText('Copied');
+
+      const output = await exportOutput.innerText();
+      await expect
+        .poll(async () => normalize(await page.evaluate(() => navigator.clipboard.readText())))
+        .toBe(normalize(output));
     }
   });
 
@@ -126,22 +143,46 @@ test.describe('Task 14: Critical E2E Workflows', () => {
     expect(scrollWidth).toBeLessThanOrEqual(innerWidth);
   });
 
-  test('privacy guarantee: all network requests stay strictly on same origin', async ({
+  test('privacy guarantee: only same-origin and cookieless Cloudflare Web Analytics requests with no cron expression leaked', async ({
     page,
   }) => {
-    const externalRequests: string[] = [];
+    const allowedAnalyticsEndpoints = new Set([
+      'https://static.cloudflareinsights.com/beacon.min.js',
+      'https://cloudflareinsights.com/cdn-cgi/rum',
+    ]);
+    const disallowedRequests: string[] = [];
+    const leakedPayloads: string[] = [];
+    const secretExpr = '*/5 * * * *';
+    const encodedExpr = encodeURIComponent(secretExpr);
+
     page.on('request', (req) => {
-      const url = new URL(req.url());
-      if (url.origin !== 'http://localhost:3000' && !url.protocol.startsWith('data:')) {
-        externalRequests.push(req.url());
+      const rawUrl = req.url();
+      const url = new URL(rawUrl);
+      if (url.origin === 'http://localhost:3000' || url.protocol.startsWith('data:')) {
+        return;
+      }
+      const endpoint = `${url.origin}${url.pathname}`;
+      if (!allowedAnalyticsEndpoints.has(endpoint)) {
+        disallowedRequests.push(rawUrl);
+        return;
+      }
+      const postData = req.postData() ?? '';
+      const combined = `${rawUrl}\n${postData}`;
+      if (
+        combined.includes(secretExpr) ||
+        combined.includes(encodedExpr) ||
+        combined.includes('expr=')
+      ) {
+        leakedPayloads.push(`${endpoint}: ${combined}`);
       }
     });
 
     await page.goto('/explain');
-    await page.getByTestId('cron-input').fill('*/5 * * * *');
-    await page.waitForTimeout(200);
+    await page.getByTestId('cron-input').fill(secretExpr);
+    await page.waitForTimeout(300);
 
-    expect(externalRequests).toEqual([]);
+    expect(disallowedRequests).toEqual([]);
+    expect(leakedPayloads).toEqual([]);
   });
 
   test('offline resilience: app continues rendering when offline', async ({ page, context }) => {

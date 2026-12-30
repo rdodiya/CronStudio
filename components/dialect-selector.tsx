@@ -13,19 +13,19 @@ export function DialectSelector() {
   };
 
   return (
-    <div className="flex items-center bg-card border-2 border-border shadow-[2px_2px_0px_var(--border)] px-2 py-1">
+    <div className="flex items-center bg-card border-2 border-border shadow-[2px_2px_0px_var(--border)] px-2.5 py-1.5">
       <label
         htmlFor="dialect-select-id"
-        className="font-mono text-[10px] font-black text-muted-foreground uppercase mr-2 shrink-0 select-none"
+        className="font-mono text-[11px] font-semibold text-muted-foreground mr-2 shrink-0 select-none"
       >
-        DIALECT:
+        Dialect
       </label>
       <select
         id="dialect-select-id"
         data-testid="dialect-select"
         value={state.dialect}
         onChange={handleChange}
-        className="bg-transparent font-mono text-xs font-bold uppercase text-foreground focus:outline-none cursor-pointer"
+        className="bg-transparent font-mono text-xs font-semibold text-foreground focus:outline-none cursor-pointer"
       >
         {Object.entries(DIALECTS).map(([key, meta]) => (
           <option key={key} value={key} className="bg-popover text-popover-foreground">

@@ -60,7 +60,10 @@ export function unixNextRuns(
     : o.from.getTime() + eightYearsMs;
 
   try {
-    const job = new Cron(s.raw, { timezone: o.tz });
+    const job = new Cron(s.raw, {
+      timezone: o.tz,
+      stopAt: new Date(maxTimestamp + 1000),
+    });
     const runs = job.nextRuns(o.count, o.from);
 
     return runs.filter((r) => r.getTime() <= maxTimestamp);

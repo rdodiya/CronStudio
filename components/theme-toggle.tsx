@@ -6,45 +6,60 @@ import { Button } from './ui/button';
 
 type Theme = 'light' | 'dark' | 'system';
 
+function readStoredTheme(): Theme {
+  try {
+    const saved = window.localStorage.getItem('cs.theme');
+    if (saved === 'light' || saved === 'dark' || saved === 'system') {
+      return saved;
+    }
+  } catch {
+    // Restricted storage context
+  }
+  return 'system';
+}
+
+function writeStoredTheme(theme: Theme): void {
+  try {
+    window.localStorage.setItem('cs.theme', theme);
+  } catch {
+    // Restricted storage context
+  }
+}
+
+function applyTheme(t: Theme): void {
+  if (typeof document === 'undefined') return;
+  const root = document.documentElement;
+  if (t === 'dark') {
+    root.classList.add('dark');
+  } else if (t === 'light') {
+    root.classList.remove('dark');
+  } else {
+    let prefersDark = false;
+    try {
+      prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    } catch {
+      prefersDark = false;
+    }
+    root.classList.toggle('dark', prefersDark);
+  }
+}
+
 export function ThemeToggle() {
   const [theme, setTheme] = useState<Theme>('system');
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
     setMounted(true);
-    const saved = localStorage.getItem('cs.theme') as Theme | null;
-    if (saved && ['light', 'dark', 'system'].includes(saved)) {
-      setTheme(saved);
-      applyTheme(saved);
-    } else {
-      applyTheme('system');
-    }
+    const saved = readStoredTheme();
+    setTheme(saved);
+    applyTheme(saved);
   }, []);
 
-  const applyTheme = (t: Theme) => {
-    const root = document.documentElement;
-    if (t === 'dark') {
-      root.classList.add('dark');
-    } else if (t === 'light') {
-      root.classList.remove('dark');
-    } else {
-      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-      if (prefersDark) {
-        root.classList.add('dark');
-      } else {
-        root.classList.remove('dark');
-      }
-    }
-  };
-
   const cycleTheme = () => {
-    let next: Theme = 'light';
-    if (theme === 'light') next = 'dark';
-    else if (theme === 'dark') next = 'system';
-    else if (theme === 'system') next = 'light';
-
+    const next: Theme =
+      theme === 'light' ? 'dark' : theme === 'dark' ? 'system' : 'light';
     setTheme(next);
-    localStorage.setItem('cs.theme', next);
+    writeStoredTheme(next);
     applyTheme(next);
   };
 
@@ -60,12 +75,12 @@ export function ThemeToggle() {
     >
       {mounted ? (
         <>
-          {theme === 'light' && <Sun className="w-4 h-4 text-secondary" />}
-          {theme === 'dark' && <Moon className="w-4 h-4 text-tertiary" />}
-          {theme === 'system' && <Laptop className="w-4 h-4 text-muted-foreground" />}
+          {theme === 'light' && <Sun className="w-4 h-4 text-secondary-ink" strokeWidth={1.75} />}
+          {theme === 'dark' && <Moon className="w-4 h-4 text-tertiary-ink" strokeWidth={1.75} />}
+          {theme === 'system' && <Laptop className="w-4 h-4 text-muted-foreground" strokeWidth={1.75} />}
         </>
       ) : (
-        <Laptop className="w-4 h-4 text-muted-foreground" />
+        <Laptop className="w-4 h-4 text-muted-foreground" strokeWidth={1.75} />
       )}
     </Button>
   );

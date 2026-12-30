@@ -1,9 +1,10 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useTransition } from 'react';
 import { useCron } from '@/hooks/useCron';
 import { nextRuns } from '@/lib/cron/index';
 import { Button } from './ui/button';
+import { BenchLoader } from './bench-loader';
 import { Activity } from 'lucide-react';
 
 export function timelineX(
@@ -19,8 +20,16 @@ export function timelineX(
 }
 
 export function Timeline() {
-  const { state, liveParse } = useCron();
+  const { state, liveParse, pending } = useCron();
   const [rangeDays, setRangeDays] = useState<7 | 14 | 30>(7);
+  const [isTransitioning, startTransition] = useTransition();
+  const isBusy = pending || isTransitioning;
+
+  const handleRangeChange = (days: 7 | 14 | 30) => {
+    startTransition(() => {
+      setRangeDays(days);
+    });
+  };
 
   const fromDate = useMemo(() => {
     if (state.nowOverride) {
@@ -58,7 +67,6 @@ export function Timeline() {
   const trackWidth = svgWidth - 2 * paddingX;
   const axisY = 65;
 
-  // Day markers along the timeline
   const dayTicks = useMemo(() => {
     const ticks: { label: string; x: number; date: Date }[] = [];
     for (let i = 0; i <= rangeDays; i++) {
@@ -74,60 +82,50 @@ export function Timeline() {
   return (
     <div className="flex flex-col border-2 border-border bg-card shadow-[4px_4px_0px_var(--border)]">
       {/* Header */}
-      <div className="p-3 border-b-2 border-border bg-paper flex items-center justify-between">
+      <div className="p-3 border-b-2 border-border bg-paper flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <Activity className="w-4 h-4 text-foreground" />
-          <h2 className="font-mono text-xs font-black uppercase tracking-wider text-foreground">
-            VISUAL TIMELINE // EXECUTION DISPERSION
+          <Activity className="w-4 h-4 text-foreground" strokeWidth={1.75} />
+          <h2 className="font-mono text-xs font-bold text-foreground">
+            Execution timeline
           </h2>
           {isCapped && (
             <span
               data-testid="timeline-cap"
-              className="font-mono text-[10px] font-black uppercase px-2 py-0.5 bg-secondary text-secondary-foreground border border-border"
+              className="font-mono text-[10px] font-semibold px-2 py-0.5 bg-secondary text-secondary-foreground border border-border tabular-nums"
             >
-              CAPPED (2,000 RUNS)
+              Capped at 2,000 runs
             </span>
           )}
         </div>
 
         {/* Range selectors */}
         <div className="flex items-center gap-1">
-          <Button
-            variant={rangeDays === 7 ? 'default' : 'outline'}
-            size="sm"
-            data-testid="timeline-range-7"
-            onClick={() => setRangeDays(7)}
-            className="font-mono text-[10px] font-black h-6 px-2"
-          >
-            7 DAYS
-          </Button>
-          <Button
-            variant={rangeDays === 14 ? 'default' : 'outline'}
-            size="sm"
-            data-testid="timeline-range-14"
-            onClick={() => setRangeDays(14)}
-            className="font-mono text-[10px] font-black h-6 px-2"
-          >
-            14 DAYS
-          </Button>
-          <Button
-            variant={rangeDays === 30 ? 'default' : 'outline'}
-            size="sm"
-            data-testid="timeline-range-30"
-            onClick={() => setRangeDays(30)}
-            className="font-mono text-[10px] font-black h-6 px-2"
-          >
-            30 DAYS
-          </Button>
+          {([7, 14, 30] as const).map((days) => (
+            <Button
+              key={days}
+              variant={rangeDays === days ? 'default' : 'outline'}
+              size="sm"
+              data-testid={`timeline-range-${days}`}
+              onClick={() => handleRangeChange(days)}
+              className="font-mono text-[11px] font-semibold h-7 px-2 tabular-nums"
+            >
+              {days}d
+            </Button>
+          ))}
         </div>
       </div>
 
       <div className="p-4 flex flex-col gap-3 font-mono">
-        {/* SVG Timeline Track */}
-        <div className="border-2 border-border bg-paper p-3 overflow-x-auto shadow-[inset_1px_1px_0px_rgba(0,0,0,0.6)]">
+        <div className="relative border-2 border-border bg-paper p-3 overflow-x-auto">
+          {isBusy && (
+            <div className="absolute inset-0 z-10 flex items-center justify-center bg-paper/75">
+              <BenchLoader label="Plotting timeline" compact />
+            </div>
+          )}
           <svg
+            key={`${state.expr}-${rangeDays}-${state.tz}`}
             viewBox={`0 0 ${svgWidth} ${svgHeight}`}
-            className="w-full min-w-[600px] h-32 select-none"
+            className="w-full min-w-[560px] h-32 select-none"
             aria-label="Execution timeline visualization"
           >
             {/* Base line */}
@@ -150,17 +148,19 @@ export function Timeline() {
                   x2={tick.x}
                   y2={axisY + 12}
                   stroke="currentColor"
-                  strokeWidth="1.5"
-                  className="text-border"
+                  strokeWidth="1"
+                  className="text-border/40"
                 />
-                <text
-                  x={tick.x}
-                  y={axisY + 28}
-                  textAnchor="middle"
-                  className="fill-muted-foreground text-[10px] font-bold"
-                >
-                  {tick.label}
-                </text>
+                {(rangeDays === 7 || idx % (rangeDays === 14 ? 2 : 5) === 0 || idx === rangeDays) && (
+                  <text
+                    x={tick.x}
+                    y={axisY + 28}
+                    textAnchor="middle"
+                    className="fill-muted-foreground text-[10px] font-medium"
+                  >
+                    {tick.label}
+                  </text>
+                )}
               </g>
             ))}
 
@@ -170,17 +170,20 @@ export function Timeline() {
               const clampedX = Math.max(paddingX, Math.min(svgWidth - paddingX, x));
 
               return (
-                <g key={idx} className="cursor-pointer group">
+                <g
+                  key={idx}
+                  className="bench-bar"
+                  style={{ '--bar-i': idx } as React.CSSProperties}
+                >
                   <line
                     x1={clampedX}
                     y1={axisY - 24}
                     x2={clampedX}
                     y2={axisY}
                     stroke="currentColor"
-                    strokeWidth="2.5"
+                    strokeWidth="2"
                     className="text-foreground"
                   />
-                  {/* Rectangular / diamond marker per brutalist spec */}
                   <rect
                     data-testid="timeline-dot"
                     x={clampedX - 4}
@@ -204,19 +207,19 @@ export function Timeline() {
         </div>
 
         {/* Legend */}
-        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground pt-1">
-          <div className="flex items-center gap-3">
-            <span className="flex items-center gap-1.5 font-bold text-foreground">
-              <span className="w-3 h-3 bg-primary border-2 border-border inline-block shadow-[1px_1px_0px_var(--border)]" />
-              <span>SCHEDULED TRIGGER</span>
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
+          <div className="flex items-center gap-4">
+            <span className="flex items-center gap-1.5 font-medium text-foreground">
+              <span className="w-3 h-3 bg-primary border border-border inline-block" />
+              <span>Scheduled trigger</span>
             </span>
             <span className="flex items-center gap-1.5">
-              <span className="w-3 h-3 bg-paper-dark border border-border border-dashed inline-block" />
-              <span>IDLE TIMELINE</span>
+              <span className="w-3 h-3 bg-paper-dark border border-border/60 border-dashed inline-block" />
+              <span>Idle window</span>
             </span>
           </div>
-          <span className="font-black bg-paper border-2 border-border px-2 py-0.5 text-foreground shadow-[1px_1px_0px_var(--border)]">
-            {timelineRuns.length} RUNS / {rangeDays}-DAY WINDOW
+          <span className="font-semibold bg-paper border border-border px-2 py-0.5 text-foreground tabular-nums">
+            {timelineRuns.length} runs / {rangeDays}d
           </span>
         </div>
       </div>

@@ -3,14 +3,14 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { FAQS } from '@/lib/seo/faqs';
 import { FaqJsonLd } from '@/components/faq-jsonld';
-import { Server, ArrowRight, HelpCircle, CheckCircle2 } from 'lucide-react';
+import { Server, ArrowLeft, ArrowRight, HelpCircle, CheckCircle2 } from 'lucide-react';
 
 export const metadata: Metadata = {
   title: 'Kubernetes CronJob Schedule Generator — batch/v1 Manifests',
   description:
     'Generate production-ready Kubernetes batch/v1 CronJob manifests with timeZone support, concurrency policies, and restart guarantees.',
   alternates: {
-    canonical: '/kubernetes-cronjob-schedule-generator',
+    canonical: '/kubernetes-cronjob-schedule-generator/',
   },
 };
 
@@ -18,83 +18,95 @@ export default function KubernetesCronjobGeneratorPage() {
   const faqs = FAQS['/kubernetes-cronjob-schedule-generator'] || [];
 
   return (
-    <div className="max-w-4xl mx-auto px-4 py-12 space-y-12">
-      <FaqJsonLd faqs={faqs} />
+    <div className="min-h-screen bg-background text-foreground">
+      <div className="max-w-4xl mx-auto px-4 py-10 space-y-10 bench-enter">
+        <FaqJsonLd faqs={faqs} />
 
-      <header className="space-y-4">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-semibold">
-          <Server className="w-3.5 h-3.5" />
-          <span>Kubernetes batch/v1</span>
-        </div>
-        <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight">
-          Kubernetes CronJob Schedule Generator
-        </h1>
-        <p className="text-muted-foreground text-base sm:text-lg">
-          Configure bulletproof Kubernetes CronJobs with native timeZone specifications,
-          concurrency policy selection, and zero-downtime schedule testing.
-        </p>
-      </header>
-
-      {/* Featured Patterns */}
-      <section className="space-y-4">
-        <h2 className="text-xl font-bold">Standard Cloud Native Schedules</h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          {[
-            { expr: '0 2 * * *', title: 'Nightly Database Backup', text: 'At 02:00 AM off-peak maintenance' },
-            { expr: '0 * * * *', title: 'Hourly Log Archival', text: 'Top of each hour container sweep' },
-            { expr: '*/15 * * * *', title: 'Queue Reconciliation', text: 'Every 15 minutes health ping' },
-            { expr: '0 0 1 * *', title: 'Monthly Billing Batch', text: 'Midnight on the 1st of every month' },
-          ].map((item, idx) => (
-            <div key={idx} className="p-4 border rounded-xl bg-card space-y-2">
-              <div className="flex items-center justify-between">
-                <span className="font-semibold text-sm">{item.title}</span>
-                <Link
-                  href={`/?expr=${encodeURIComponent(item.expr)}&dialect=kubernetes&format=kubernetes`}
-                  className="text-xs text-primary font-medium hover:underline inline-flex items-center gap-1"
-                >
-                  Generate YAML <ArrowRight className="w-3 h-3" />
-                </Link>
-              </div>
-              <code className="text-xs font-mono block bg-muted/50 p-1.5 rounded">{item.expr}</code>
-              <p className="text-xs text-muted-foreground">{item.text}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* CTA */}
-      <section className="p-6 border rounded-xl bg-primary/5 space-y-4">
-        <h2 className="text-lg font-bold">Export YAML with Custom Timezone</h2>
-        <p className="text-sm text-muted-foreground">
-          Generate complete, copy-pasteable YAML manifests with `concurrencyPolicy: Forbid`,
-          `historyLimits`, and custom container commands in seconds.
-        </p>
         <Link
-          href="/?format=kubernetes"
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 transition-colors"
+          href="/"
+          className="inline-flex items-center gap-1.5 h-8 px-2.5 bg-card border-2 border-border font-mono text-xs font-semibold shadow-[2px_2px_0px_var(--border)] bench-btn"
         >
-          Open Manifest Generator <ArrowRight className="w-4 h-4" />
+          <ArrowLeft className="w-3.5 h-3.5" strokeWidth={2} />
+          <span>Overview</span>
         </Link>
-      </section>
 
-      {/* FAQs */}
-      <section className="space-y-6">
-        <div className="flex items-center gap-2">
-          <HelpCircle className="w-5 h-5 text-primary" />
-          <h2 className="text-xl font-bold">Frequently Asked Questions</h2>
-        </div>
-        <div className="divide-y border rounded-xl bg-card">
-          {faqs.map((f, i) => (
-            <div key={i} className="p-5 space-y-2">
-              <h3 className="text-sm font-semibold flex items-start gap-2">
-                <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
-                <span>{f.q}</span>
-              </h3>
-              <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed pl-6">{f.a}</p>
-            </div>
-          ))}
-        </div>
-      </section>
+        <header className="space-y-4">
+          <div className="inline-flex items-center gap-2 px-2.5 py-1 bg-primary text-primary-foreground border-2 border-border font-mono text-xs font-semibold shadow-[2px_2px_0px_var(--border)]">
+            <Server className="w-3.5 h-3.5" strokeWidth={2} />
+            <span>Kubernetes batch/v1</span>
+          </div>
+          <h1 className="text-3xl sm:text-4xl font-bold tracking-[-0.02em] leading-tight">
+            Kubernetes CronJob schedule generator
+          </h1>
+          <p className="text-muted-foreground text-base sm:text-lg leading-relaxed max-w-[65ch]">
+            Configure Kubernetes CronJobs with native timeZone fields, concurrency policies, and DST-verified schedule testing.
+          </p>
+        </header>
+
+        <section className="space-y-4">
+          <h2 className="text-xl font-bold">Standard cloud-native schedules</h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {[
+              { expr: '0 2 * * *', title: 'Nightly database backup', text: 'At 02:00 off-peak maintenance' },
+              { expr: '0 * * * *', title: 'Hourly log archival', text: 'Top of each hour container sweep' },
+              { expr: '*/15 * * * *', title: 'Queue reconciliation', text: 'Every 15 minutes health check' },
+              { expr: '0 0 1 * *', title: 'Monthly billing batch', text: 'Midnight on the 1st of every month' },
+            ].map((item) => (
+              <div
+                key={item.expr}
+                className="p-4 border-2 border-border bg-card shadow-[3px_3px_0px_var(--border)] space-y-2.5"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-bold text-sm">{item.title}</span>
+                  <Link
+                    href={`/explain/?expr=${encodeURIComponent(item.expr)}&dialect=kubernetes&format=kubernetes`}
+                    className="font-mono text-xs text-primary-ink font-semibold hover:underline inline-flex items-center gap-1"
+                  >
+                    Generate YAML <ArrowRight className="w-3 h-3" strokeWidth={2} />
+                  </Link>
+                </div>
+                <code className="text-xs font-mono font-semibold block bg-paper border border-border p-2 tabular-nums">
+                  {item.expr}
+                </code>
+                <p className="text-xs text-muted-foreground">{item.text}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section className="p-6 border-2 border-border bg-primary text-primary-foreground shadow-[4px_4px_0px_var(--border)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="space-y-1">
+            <h2 className="text-lg font-bold">Export YAML with custom timezone</h2>
+            <p className="text-sm text-primary-foreground/85 max-w-[52ch]">
+              Generate safely escaped manifests with concurrencyPolicy, history limits, and IANA timeZone support.
+            </p>
+          </div>
+          <Link
+            href="/explain/?dialect=kubernetes&format=kubernetes"
+            className="inline-flex items-center justify-center gap-2 h-10 px-4 bg-card text-foreground border-2 border-border font-mono text-xs font-bold shadow-[2px_2px_0px_var(--border)] bench-btn shrink-0"
+          >
+            Open manifest generator <ArrowRight className="w-4 h-4" strokeWidth={2} />
+          </Link>
+        </section>
+
+        <section className="space-y-4">
+          <div className="flex items-center gap-2">
+            <HelpCircle className="w-5 h-5 text-primary-ink" strokeWidth={1.75} />
+            <h2 className="text-xl font-bold">Frequently asked questions</h2>
+          </div>
+          <div className="divide-y-2 divide-border border-2 border-border bg-card shadow-[3px_3px_0px_var(--border)]">
+            {faqs.map((f, i) => (
+              <div key={i} className="p-5 space-y-2">
+                <h3 className="text-sm font-bold flex items-start gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-signal-green shrink-0 mt-0.5" strokeWidth={2} />
+                  <span>{f.q}</span>
+                </h3>
+                <p className="text-sm text-muted-foreground leading-relaxed pl-6">{f.a}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+      </div>
     </div>
   );
 }

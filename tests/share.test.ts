@@ -35,6 +35,13 @@ describe('Task 9: Share-URL codec', () => {
     expect(parseShareParams('?expr=' + 'a'.repeat(201)).loaded).toBe(false);
   });
 
+  it('rejects control characters in expr and invalid now timestamps', () => {
+    expect(parseShareParams('?expr=0%0a9%20*%20*%201-5').loaded).toBe(false);
+    expect(parseShareParams('?expr=0%209%20*%20*%201-5&now=not-a-date').now).toBeUndefined();
+    expect(parseShareParams('?expr=0%209%20*%20*%201-5&dialect=__proto__').dialect).toBeUndefined();
+    expect(parseShareParams('?expr=0%209%20*%20*%201-5&dialect=toString').dialect).toBeUndefined();
+  });
+
   it('round-trips state cleanly', () => {
     const original = {
       expr: '0 9 * * 1-5',
