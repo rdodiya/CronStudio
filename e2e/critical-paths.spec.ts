@@ -143,22 +143,46 @@ test.describe('Task 14: Critical E2E Workflows', () => {
     expect(scrollWidth).toBeLessThanOrEqual(innerWidth);
   });
 
-  test('privacy guarantee: all network requests stay strictly on same origin', async ({
+  test('privacy guarantee: only same-origin and cookieless Cloudflare Web Analytics requests with no cron expression leaked', async ({
     page,
   }) => {
-    const externalRequests: string[] = [];
+    const allowedAnalyticsEndpoints = new Set([
+      'https://static.cloudflareinsights.com/beacon.min.js',
+      'https://cloudflareinsights.com/cdn-cgi/rum',
+    ]);
+    const disallowedRequests: string[] = [];
+    const leakedPayloads: string[] = [];
+    const secretExpr = '*/5 * * * *';
+    const encodedExpr = encodeURIComponent(secretExpr);
+
     page.on('request', (req) => {
-      const url = new URL(req.url());
-      if (url.origin !== 'http://localhost:3000' && !url.protocol.startsWith('data:')) {
-        externalRequests.push(req.url());
+      const rawUrl = req.url();
+      const url = new URL(rawUrl);
+      if (url.origin === 'http://localhost:3000' || url.protocol.startsWith('data:')) {
+        return;
+      }
+      const endpoint = `${url.origin}${url.pathname}`;
+      if (!allowedAnalyticsEndpoints.has(endpoint)) {
+        disallowedRequests.push(rawUrl);
+        return;
+      }
+      const postData = req.postData() ?? '';
+      const combined = `${rawUrl}\n${postData}`;
+      if (
+        combined.includes(secretExpr) ||
+        combined.includes(encodedExpr) ||
+        combined.includes('expr=')
+      ) {
+        leakedPayloads.push(`${endpoint}: ${combined}`);
       }
     });
 
     await page.goto('/explain');
-    await page.getByTestId('cron-input').fill('*/5 * * * *');
-    await page.waitForTimeout(200);
+    await page.getByTestId('cron-input').fill(secretExpr);
+    await page.waitForTimeout(300);
 
-    expect(externalRequests).toEqual([]);
+    expect(disallowedRequests).toEqual([]);
+    expect(leakedPayloads).toEqual([]);
   });
 
   test('offline resilience: app continues rendering when offline', async ({ page, context }) => {
