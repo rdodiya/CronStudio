@@ -80,9 +80,9 @@ export function Timeline() {
   }, [fromDate, rangeDays, trackWidth, paddingX, state.tz]);
 
   return (
-    <div className="flex flex-col border-2 border-border bg-card shadow-[4px_4px_0px_var(--border)]">
+    <div className="flex flex-col border-[1.5px] border-border rounded-[4px] bg-card shadow-ll-paper">
       {/* Header */}
-      <div className="p-3 border-b-2 border-border bg-paper flex flex-wrap items-center justify-between gap-2">
+      <div className="p-3 border-b-[1.5px] border-border/70 bg-paper flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <Activity className="w-4 h-4 text-foreground" strokeWidth={1.75} />
           <h2 className="font-mono text-xs font-bold text-foreground">
@@ -116,7 +116,7 @@ export function Timeline() {
       </div>
 
       <div className="p-4 flex flex-col gap-3 font-mono">
-        <div className="relative border-2 border-border bg-paper p-3 overflow-x-auto">
+        <div className="relative border-[1.5px] border-border rounded-[4px] ll-graph p-3 overflow-x-auto">
           {isBusy && (
             <div className="absolute inset-0 z-10 flex items-center justify-center bg-paper/75">
               <BenchLoader label="Plotting timeline" compact />

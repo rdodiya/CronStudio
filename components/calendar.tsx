@@ -152,9 +152,9 @@ export function Calendar() {
   let activeIdx = 0;
 
   return (
-    <div className="flex flex-col border-2 border-border bg-card shadow-[4px_4px_0px_var(--border)]">
+    <div className="flex flex-col border-[1.5px] border-border rounded-[4px] bg-card shadow-ll-paper">
       {/* Header */}
-      <div className="p-3 border-b-2 border-border bg-paper flex flex-wrap items-center justify-between gap-2">
+      <div className="p-3 border-b-[1.5px] border-border/70 bg-paper flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <CalendarIcon className="w-4 h-4 text-foreground" strokeWidth={1.75} />
           <h2 className="font-mono text-xs font-bold text-foreground">
@@ -167,7 +167,7 @@ export function Calendar() {
             {activeDaysCount} active {activeDaysCount === 1 ? 'day' : 'days'}
           </span>
 
-          <div className="flex items-center border-2 border-border bg-card">
+          <div className="flex items-center border-[1.5px] border-border rounded-[4px] bg-card">
             <button
               type="button"
               onClick={prevMonth}
@@ -201,7 +201,7 @@ export function Calendar() {
           {weekdayHeaders.map((day, idx) => (
             <div
               key={idx}
-              className={`p-1.5 text-center text-[11px] font-semibold bg-card border-r-2 border-b-2 border-border ${
+              className={`p-1.5 text-center text-[11px] font-semibold bg-card border-r-2 border-b-[1.5px] border-border/70 ${
                 day === 'Sun' || day === 'Sat' ? 'text-muted-foreground' : 'text-foreground'
               }`}
             >
@@ -215,7 +215,7 @@ export function Calendar() {
                 return (
                   <div
                     key={`${rIdx}-${cIdx}`}
-                    className="p-1.5 min-h-[48px] bg-paper-dark border-r-2 border-b-2 border-border opacity-40"
+                    className="p-1.5 min-h-[48px] bg-paper-dark border-r-2 border-b-[1.5px] border-border/70 opacity-40"
                   />
                 );
               }
@@ -235,7 +235,7 @@ export function Calendar() {
                       ? ({ '--cell-i': idxForStagger } as React.CSSProperties)
                       : undefined
                   }
-                  className={`bench-cell p-1.5 min-h-[48px] border-r-2 border-b-2 border-border flex flex-col justify-between ${
+                  className={`bench-cell p-1.5 min-h-[48px] border-r-2 border-b-[1.5px] border-border/70 flex flex-col justify-between ${
                     isMatch
                       ? 'bench-cell-active bg-primary text-primary-foreground font-bold'
                       : 'bg-card text-muted-foreground hover:bg-paper'

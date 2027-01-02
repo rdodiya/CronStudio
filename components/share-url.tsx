@@ -59,7 +59,7 @@ export function ShareUrl() {
             ? 'Failed to copy link'
             : 'Copy shareable link'
         }
-        className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-1 border-2 border-border font-mono text-xs font-semibold shadow-[2px_2px_0px_var(--border)] bench-btn ${
+        className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-1 border-[1.5px] border-border rounded-[4px] font-mono text-xs font-semibold shadow-ll-slip bench-btn ${
           status === 'copied'
             ? 'bg-primary text-primary-foreground'
             : status === 'error'

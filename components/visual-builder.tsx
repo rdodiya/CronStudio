@@ -93,9 +93,9 @@ export function VisualBuilder() {
   ];
 
   return (
-    <div className="flex flex-col border-2 border-border bg-card shadow-[4px_4px_0px_var(--border)]">
+    <div className="flex flex-col border-[1.5px] border-border rounded-[4px] bg-card shadow-ll-paper">
       {/* Header */}
-      <div className="p-3 border-b-2 border-border bg-paper flex items-center justify-between">
+      <div className="p-3 border-b-[1.5px] border-border/70 bg-paper flex items-center justify-between">
         <div className="flex items-center gap-2">
           <SlidersHorizontal className="w-4 h-4 text-foreground" strokeWidth={1.75} />
           <h2 className="font-mono text-xs font-bold text-foreground">
@@ -133,7 +133,7 @@ export function VisualBuilder() {
         </div>
 
         {/* Cadence Selection Tabs */}
-        <div className="flex flex-col gap-2 pt-3 border-t-2 border-border">
+        <div className="flex flex-col gap-2 pt-3 border-t-[1.5px] border-border/70">
           <span className="font-mono text-[11px] font-semibold text-muted-foreground block">
             Cadence
           </span>
@@ -145,7 +145,7 @@ export function VisualBuilder() {
                   key={tab.id}
                   type="button"
                   onClick={() => handleFrequencyChange(tab.id)}
-                  className={`py-1.5 px-2 font-mono text-[11px] font-semibold border-2 border-border shadow-[2px_2px_0px_var(--border)] bench-btn ${
+                  className={`py-1.5 px-2 font-mono text-[11px] font-semibold border-[1.5px] border-border rounded-[4px] shadow-ll-slip bench-btn ${
                     isSelected
                       ? 'bg-primary text-primary-foreground'
                       : 'bg-card text-foreground hover:bg-muted'
@@ -177,7 +177,7 @@ export function VisualBuilder() {
         </div>
 
         {builderState.frequency === 'minutes' && (
-          <div className="bench-panel-enter p-3 bg-paper border-2 border-border flex items-center gap-2 font-mono text-xs">
+          <div className="bench-panel-enter p-3 bg-paper border-[1.5px] border-border rounded-[4px] flex items-center gap-2 font-mono text-xs">
             <span className="font-semibold">Every</span>
             <Input
               type="number"
@@ -192,7 +192,7 @@ export function VisualBuilder() {
         )}
 
         {builderState.frequency === 'hourly' && (
-          <div className="bench-panel-enter p-3 bg-paper border-2 border-border flex flex-wrap items-center gap-2 font-mono text-xs">
+          <div className="bench-panel-enter p-3 bg-paper border-[1.5px] border-border rounded-[4px] flex flex-wrap items-center gap-2 font-mono text-xs">
             <span className="font-semibold">At minute</span>
             <Input
               type="number"
@@ -216,7 +216,7 @@ export function VisualBuilder() {
         )}
 
         {builderState.frequency === 'daily' && (
-          <div className="bench-panel-enter p-3 bg-paper border-2 border-border flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="bench-panel-enter p-3 bg-paper border-[1.5px] border-border rounded-[4px] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <span className="font-mono text-xs font-semibold text-foreground block">
                 Execution time
@@ -225,7 +225,7 @@ export function VisualBuilder() {
                 24-hour clock ({state.tz})
               </span>
             </div>
-            <div className="flex items-center gap-1 font-mono text-lg font-bold bg-card border-2 border-border p-1 shadow-[2px_2px_0px_var(--border)]">
+            <div className="flex items-center gap-1 font-mono text-lg font-bold bg-card border-[1.5px] border-border rounded-[4px] p-1 shadow-ll-slip">
               <Input
                 type="number"
                 min={0}
@@ -250,7 +250,7 @@ export function VisualBuilder() {
         )}
 
         {builderState.frequency === 'monthly' && (
-          <div className="bench-panel-enter p-3 bg-paper border-2 border-border flex flex-wrap items-center gap-2 font-mono text-xs">
+          <div className="bench-panel-enter p-3 bg-paper border-[1.5px] border-border rounded-[4px] flex flex-wrap items-center gap-2 font-mono text-xs">
             <span className="font-semibold">On day</span>
             <Input
               type="number"
@@ -286,9 +286,9 @@ export function VisualBuilder() {
         {builderState.frequency === 'weekly' && (
           <div
             data-testid="weekday-checkboxes"
-            className="bench-panel-enter flex flex-col gap-3 pt-3 border-t-2 border-border"
+            className="bench-panel-enter flex flex-col gap-3 pt-3 border-t-[1.5px] border-border/70"
           >
-            <div className="p-3 bg-paper border-2 border-border flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="p-3 bg-paper border-[1.5px] border-border rounded-[4px] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
                 <span className="font-mono text-xs font-semibold text-foreground block">
                   Execution time
@@ -297,7 +297,7 @@ export function VisualBuilder() {
                   Selected days ({state.tz})
                 </span>
               </div>
-              <div className="flex items-center gap-1 font-mono text-lg font-bold bg-card border-2 border-border p-1 shadow-[2px_2px_0px_var(--border)]">
+              <div className="flex items-center gap-1 font-mono text-lg font-bold bg-card border-[1.5px] border-border rounded-[4px] p-1 shadow-ll-slip">
                 <Input
                   type="number"
                   min={0}
@@ -320,7 +320,7 @@ export function VisualBuilder() {
               </div>
             </div>
 
-            <div className="p-3 bg-paper border-2 border-border flex flex-col gap-2">
+            <div className="p-3 bg-paper border-[1.5px] border-border rounded-[4px] flex flex-col gap-2">
               <div className="flex items-center justify-between">
                 <span className="font-mono text-[11px] font-semibold text-foreground">
                   Weekdays ({isQuartz ? 'Quartz 1=Sun..7=Sat' : 'Unix 0=Sun..6=Sat'})
@@ -339,7 +339,7 @@ export function VisualBuilder() {
                       data-testid={`weekday-checkbox-${day.val}`}
                       aria-pressed={isChecked}
                       onClick={() => toggleWeekday(day.val)}
-                      className={`p-2 border-2 border-border flex flex-col items-center shadow-[2px_2px_0px_var(--border)] bench-btn ${
+                      className={`p-2 border-[1.5px] border-border rounded-[4px] flex flex-col items-center shadow-ll-slip bench-btn ${
                         isChecked
                           ? 'bg-primary text-primary-foreground font-bold'
                           : 'bg-card text-muted-foreground hover:text-foreground'

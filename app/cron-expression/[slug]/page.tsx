@@ -77,14 +77,14 @@ export default function CronExpressionSlugPage({ params }: Props) {
 
         <Link
           href="/"
-          className="inline-flex items-center gap-1.5 h-8 px-2.5 bg-card border-2 border-border font-mono text-xs font-semibold shadow-[2px_2px_0px_var(--border)] bench-btn"
+          className="inline-flex items-center gap-1.5 h-8 px-2.5 bg-card border-[1.5px] border-border rounded-[4px] font-mono text-xs font-semibold shadow-ll-slip bench-btn"
         >
           <ArrowLeft className="w-3.5 h-3.5" strokeWidth={2} />
           <span>Overview</span>
         </Link>
 
         <header className="space-y-4">
-          <div className="inline-flex items-center gap-2 px-2.5 py-1 bg-primary text-primary-foreground border-2 border-border font-mono text-xs font-semibold shadow-[2px_2px_0px_var(--border)]">
+          <div className="inline-flex items-center gap-2 px-2.5 py-1 bg-primary text-primary-foreground border-[1.5px] border-border rounded-[4px] font-mono text-xs font-semibold shadow-ll-slip">
             <Clock className="w-3.5 h-3.5" strokeWidth={2} />
             <span>{item.dialect} pattern</span>
           </div>
@@ -96,7 +96,7 @@ export default function CronExpressionSlugPage({ params }: Props) {
           </p>
         </header>
 
-        <div className="p-6 border-2 border-border bg-card shadow-[4px_4px_0px_var(--border)] space-y-6">
+        <div className="p-6 border-[1.5px] border-border rounded-[4px] bg-card shadow-ll-paper space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="space-y-1">
               <span className="font-mono text-xs font-semibold text-muted-foreground">
@@ -108,14 +108,14 @@ export default function CronExpressionSlugPage({ params }: Props) {
             </div>
             <Link
               href={workbenchHref}
-              className="inline-flex items-center justify-center gap-2 h-10 px-4 bg-primary text-primary-foreground border-2 border-border font-mono text-xs font-bold shadow-[2px_2px_0px_var(--border)] bench-btn shrink-0"
+              className="inline-flex items-center justify-center gap-2 h-10 px-4 bg-primary text-primary-foreground border-[1.5px] border-border rounded-[4px] font-mono text-xs font-bold shadow-ll-slip bench-btn shrink-0"
             >
               Open in workbench <ArrowRight className="w-4 h-4" strokeWidth={2} />
             </Link>
           </div>
 
           {exp && (
-            <div className="pt-4 border-t-2 border-border space-y-1">
+            <div className="pt-4 border-t-[1.5px] border-border/70 space-y-1">
               <span className="font-mono text-xs font-semibold text-muted-foreground">
                 Plain-English summary
               </span>
@@ -134,7 +134,7 @@ export default function CronExpressionSlugPage({ params }: Props) {
               {exp.fields.map((f, idx) => (
                 <div
                   key={idx}
-                  className="p-3.5 border-2 border-border bg-card shadow-[2px_2px_0px_var(--border)] space-y-1.5 font-mono"
+                  className="p-3.5 border-[1.5px] border-border rounded-[4px] bg-card shadow-ll-slip space-y-1.5 font-mono"
                 >
                   <div className="flex items-center justify-between pb-1 border-b border-border/30">
                     <span className="text-[11px] font-semibold text-muted-foreground">
@@ -157,7 +157,7 @@ export default function CronExpressionSlugPage({ params }: Props) {
               <Calendar className="w-5 h-5 text-primary-ink" strokeWidth={1.75} />
               Sample next runs (UTC)
             </h2>
-            <div className="border-2 border-border bg-card shadow-[3px_3px_0px_var(--border)] divide-y-2 divide-border/30">
+            <div className="border-[1.5px] border-border rounded-[4px] bg-card shadow-ll-card divide-y-2 divide-border/30">
               {sampleRuns.map((run, idx) => (
                 <div
                   key={idx}
@@ -180,7 +180,7 @@ export default function CronExpressionSlugPage({ params }: Props) {
           </section>
         )}
 
-        <div className="flex items-center gap-2 text-xs text-muted-foreground pt-4 border-t-2 border-border">
+        <div className="flex items-center gap-2 text-xs text-muted-foreground pt-4 border-t-[1.5px] border-border/70">
           <ShieldCheck className="w-4 h-4 text-signal-green shrink-0" strokeWidth={2} />
           <span>Client-side only — zero data sent to remote servers</span>
         </div>

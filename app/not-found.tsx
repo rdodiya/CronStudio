@@ -10,8 +10,8 @@ export const metadata: Metadata = {
 export default function NotFound() {
   return (
     <main className="mx-auto flex min-h-screen max-w-2xl flex-col items-center justify-center px-6 py-16 text-center">
-      <div className="w-full border-2 border-border bg-card p-8 sm:p-10 shadow-[4px_4px_0px_var(--border)] flex flex-col items-center gap-4">
-        <div className="inline-flex items-center gap-2 px-3 py-1 bg-paper border-2 border-border font-mono text-xs font-bold text-foreground">
+      <div className="w-full border-[1.5px] border-border rounded-[4px] bg-card p-8 sm:p-10 shadow-ll-paper flex flex-col items-center gap-4">
+        <div className="inline-flex items-center gap-2 px-3 py-1 bg-paper border-[1.5px] border-border rounded-[4px] font-mono text-xs font-bold text-foreground">
           <Terminal className="w-3.5 h-3.5" strokeWidth={2} />
           <span>404 · Not found</span>
         </div>
@@ -27,14 +27,14 @@ export default function NotFound() {
         <div className="mt-2 flex flex-wrap items-center justify-center gap-3">
           <Link
             href="/"
-            className="inline-flex items-center gap-2 h-10 px-4 bg-primary text-primary-foreground border-2 border-border font-mono text-xs font-bold shadow-[2px_2px_0px_var(--border)] bench-btn"
+            className="inline-flex items-center gap-2 h-10 px-4 bg-primary text-primary-foreground border-[1.5px] border-border rounded-[4px] font-mono text-xs font-bold shadow-ll-slip bench-btn"
           >
             <ArrowLeft className="w-3.5 h-3.5" strokeWidth={2} />
             <span>Return to Cron Studio</span>
           </Link>
           <Link
             href="/explain/"
-            className="inline-flex items-center gap-2 h-10 px-4 bg-paper hover:bg-muted text-foreground border-2 border-border font-mono text-xs font-bold shadow-[2px_2px_0px_var(--border)] bench-btn"
+            className="inline-flex items-center gap-2 h-10 px-4 bg-paper hover:bg-muted text-foreground border-[1.5px] border-border rounded-[4px] font-mono text-xs font-bold shadow-ll-slip bench-btn"
           >
             <span>Open workbench</span>
           </Link>

@@ -43,8 +43,8 @@ export function ExportPanel() {
 
   if (!state.expr.trim()) {
     return (
-      <div className="border-2 border-border bg-card p-4 shadow-[4px_4px_0px_var(--border)] font-mono">
-        <div className="flex items-center gap-2 mb-2 pb-2 border-b-2 border-border">
+      <div className="border-[1.5px] border-border rounded-[4px] bg-card p-4 shadow-ll-paper font-mono">
+        <div className="flex items-center gap-2 mb-2 pb-2 border-b-[1.5px] border-border/70">
           <Terminal className="w-4 h-4 text-foreground" strokeWidth={1.75} />
           <h2 className="text-xs font-bold text-foreground">
             Export snippets
@@ -58,9 +58,9 @@ export function ExportPanel() {
   }
 
   return (
-    <div className="flex flex-col border-2 border-border bg-card shadow-[4px_4px_0px_var(--border)]">
+    <div className="flex flex-col border-[1.5px] border-border rounded-[4px] bg-card shadow-ll-paper">
       {/* Header */}
-      <div className="p-3 border-b-2 border-border bg-paper flex items-center justify-between gap-2">
+      <div className="p-3 border-b-[1.5px] border-border/70 bg-paper flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <Terminal className="w-4 h-4 text-foreground" strokeWidth={1.75} />
           <h2 className="font-mono text-xs font-bold text-foreground">
@@ -89,7 +89,7 @@ export function ExportPanel() {
                 aria-selected={isSelected}
                 data-testid={`export-tab-${f.id}`}
                 onClick={() => handleTabClick(f.id)}
-                className={`px-2.5 py-1 text-xs font-semibold border-2 border-border shadow-[2px_2px_0px_var(--border)] bench-btn ${
+                className={`px-2.5 py-1 text-xs font-semibold border-[1.5px] border-border rounded-[4px] shadow-ll-slip bench-btn ${
                   isSelected
                     ? 'bg-primary text-primary-foreground'
                     : 'bg-card text-foreground hover:bg-muted'
@@ -117,7 +117,7 @@ export function ExportPanel() {
 
         <div
           key={state.format}
-          className="bench-panel-enter relative border-2 border-border bg-paper-dark p-3 overflow-x-auto"
+          className="bench-panel-enter relative border-[1.5px] border-border rounded-[4px] bg-paper-dark p-3 overflow-x-auto"
         >
           <pre
             data-testid="export-output"

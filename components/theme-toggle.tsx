@@ -71,7 +71,7 @@ export function ThemeToggle() {
       onClick={cycleTheme}
       aria-label={`Current theme: ${theme}. Click to switch theme.`}
       title={`Theme: ${theme}`}
-      className="h-8 w-8 bg-card border-2 border-border shadow-[2px_2px_0px_var(--border)]"
+      className="h-8 w-8 bg-card border-[1.5px] border-border rounded-[4px] shadow-ll-slip"
     >
       {mounted ? (
         <>

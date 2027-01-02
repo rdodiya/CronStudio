@@ -12,7 +12,7 @@ export function SiteFooter({
 }: SiteFooterProps) {
   return (
     <footer
-      className={`border-t-2 border-border ${paddingClass} mt-8 bg-card text-xs text-muted-foreground`}
+      className={`border-t-[1.5px] border-border/70 ${paddingClass} mt-8 bg-card text-xs text-muted-foreground`}
     >
       <div
         className={`${maxWidthClass} mx-auto px-4 lg:px-6 flex flex-col md:flex-row items-center justify-between gap-4`}
@@ -35,7 +35,7 @@ export function SiteFooter({
               target="_blank"
               rel="noopener noreferrer"
               aria-label="rdodiya on GitHub (opens in a new tab)"
-              className="inline-flex items-center gap-1.5 px-2 py-1 border-2 border-border bg-paper text-foreground font-semibold hover:bg-primary hover:text-primary-foreground shadow-[2px_2px_0px_var(--border)] bench-btn"
+              className="inline-flex items-center gap-1.5 px-2 py-1 border-[1.5px] border-border rounded-[4px] bg-paper text-foreground font-semibold hover:bg-primary hover:text-primary-foreground shadow-ll-slip bench-btn"
             >
               <svg
                 className="w-3.5 h-3.5 shrink-0"
@@ -53,7 +53,7 @@ export function SiteFooter({
               target="_blank"
               rel="noopener noreferrer"
               aria-label="rdodiya on LinkedIn (opens in a new tab)"
-              className="inline-flex items-center gap-1.5 px-2 py-1 border-2 border-border bg-paper text-foreground font-semibold hover:bg-primary hover:text-primary-foreground shadow-[2px_2px_0px_var(--border)] bench-btn"
+              className="inline-flex items-center gap-1.5 px-2 py-1 border-[1.5px] border-border rounded-[4px] bg-paper text-foreground font-semibold hover:bg-primary hover:text-primary-foreground shadow-ll-slip bench-btn"
             >
               <svg
                 className="w-3.5 h-3.5 shrink-0"

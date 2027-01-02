@@ -24,14 +24,14 @@ export default function AwsEventBridgeCronPage() {
 
         <Link
           href="/"
-          className="inline-flex items-center gap-1.5 h-8 px-2.5 bg-card border-2 border-border font-mono text-xs font-semibold shadow-[2px_2px_0px_var(--border)] bench-btn"
+          className="inline-flex items-center gap-1.5 h-8 px-2.5 bg-card border-[1.5px] border-border rounded-[4px] font-mono text-xs font-semibold shadow-ll-slip bench-btn"
         >
           <ArrowLeft className="w-3.5 h-3.5" strokeWidth={2} />
           <span>Overview</span>
         </Link>
 
         <header className="space-y-4">
-          <div className="inline-flex items-center gap-2 px-2.5 py-1 bg-primary text-primary-foreground border-2 border-border font-mono text-xs font-semibold shadow-[2px_2px_0px_var(--border)]">
+          <div className="inline-flex items-center gap-2 px-2.5 py-1 bg-primary text-primary-foreground border-[1.5px] border-border rounded-[4px] font-mono text-xs font-semibold shadow-ll-slip">
             <Cloud className="w-3.5 h-3.5" strokeWidth={2} />
             <span>Amazon EventBridge</span>
           </div>
@@ -54,7 +54,7 @@ export default function AwsEventBridgeCronPage() {
             ].map((item) => (
               <div
                 key={item.expr}
-                className="p-4 border-2 border-border bg-card shadow-[3px_3px_0px_var(--border)] space-y-2.5"
+                className="p-4 border-[1.5px] border-border rounded-[4px] bg-card shadow-ll-card space-y-2.5"
               >
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-bold text-sm">{item.title}</span>
@@ -74,7 +74,7 @@ export default function AwsEventBridgeCronPage() {
           </div>
         </section>
 
-        <section className="p-6 border-2 border-border bg-primary text-primary-foreground shadow-[4px_4px_0px_var(--border)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <section className="p-6 border-[1.5px] border-border rounded-[4px] bg-primary text-primary-foreground shadow-ll-paper flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1">
             <h2 className="text-lg font-bold">Format EventBridge cron rules</h2>
             <p className="text-sm text-primary-foreground/85 max-w-[52ch]">
@@ -83,7 +83,7 @@ export default function AwsEventBridgeCronPage() {
           </div>
           <Link
             href="/explain/?dialect=eventbridge&format=eventbridge"
-            className="inline-flex items-center justify-center gap-2 h-10 px-4 bg-card text-foreground border-2 border-border font-mono text-xs font-bold shadow-[2px_2px_0px_var(--border)] bench-btn shrink-0"
+            className="inline-flex items-center justify-center gap-2 h-10 px-4 bg-card text-foreground border-[1.5px] border-border rounded-[4px] font-mono text-xs font-bold shadow-ll-slip bench-btn shrink-0"
           >
             Open EventBridge mode <ArrowRight className="w-4 h-4" strokeWidth={2} />
           </Link>
@@ -94,7 +94,7 @@ export default function AwsEventBridgeCronPage() {
             <HelpCircle className="w-5 h-5 text-primary-ink" strokeWidth={1.75} />
             <h2 className="text-xl font-bold">Frequently asked questions</h2>
           </div>
-          <div className="divide-y-2 divide-border border-2 border-border bg-card shadow-[3px_3px_0px_var(--border)]">
+          <div className="divide-y-2 divide-border border-[1.5px] border-border rounded-[4px] bg-card shadow-ll-card">
             {faqs.map((f, i) => (
               <div key={i} className="p-5 space-y-2">
                 <h3 className="text-sm font-bold flex items-start gap-2">

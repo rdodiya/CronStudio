@@ -15,8 +15,8 @@ export function SafetyChecks() {
 
   if (!state.expr.trim()) {
     return (
-      <div className="border-2 border-border bg-card p-4 shadow-[4px_4px_0px_var(--border)] font-mono">
-        <div className="flex items-center gap-2 mb-2 pb-2 border-b-2 border-border">
+      <div className="border-[1.5px] border-border rounded-[4px] bg-card p-4 shadow-ll-paper font-mono">
+        <div className="flex items-center gap-2 mb-2 pb-2 border-b-[1.5px] border-border/70">
           <Scale className="w-4 h-4 text-foreground" strokeWidth={1.75} />
           <h2 className="text-xs font-bold text-foreground">
             Safety diagnostics
@@ -33,9 +33,9 @@ export function SafetyChecks() {
   const criticalCount = safety.filter((s) => s.severity === 'error').length;
 
   return (
-    <div className="flex flex-col border-2 border-border bg-card shadow-[4px_4px_0px_var(--border)]">
+    <div className="flex flex-col border-[1.5px] border-border rounded-[4px] bg-card shadow-ll-paper">
       {/* Header Bar */}
-      <div className="p-3 border-b-2 border-border bg-paper flex items-center justify-between">
+      <div className="p-3 border-b-[1.5px] border-border/70 bg-paper flex items-center justify-between">
         <div className="flex items-center gap-2">
           <Scale className="w-4 h-4 text-foreground" strokeWidth={1.75} />
           <h2 className="font-mono text-xs font-bold text-foreground">
@@ -56,7 +56,7 @@ export function SafetyChecks() {
       <div className="p-4 flex flex-col gap-3">
         <div className="flex flex-col gap-2.5">
           {safety.length === 0 ? (
-            <div className="bench-panel-enter flex items-center gap-2.5 p-3 bg-card border-2 border-border shadow-[2px_2px_0px_var(--border)] font-mono text-xs">
+            <div className="bench-panel-enter flex items-center gap-2.5 p-3 bg-card border-[1.5px] border-border rounded-[4px] shadow-ll-slip font-mono text-xs">
               <CheckCircle2 className="w-4 h-4 text-signal-green shrink-0" strokeWidth={2} />
               <div>
                 <span className="font-bold text-foreground block">
@@ -76,7 +76,7 @@ export function SafetyChecks() {
                 <div
                   key={`${issue.severity}-${issue.field}-${idx}`}
                   data-testid={`safety-${issue.severity}`}
-                  className={`bench-panel-enter p-3 border-2 font-mono text-xs shadow-[2px_2px_0px_var(--border)] flex flex-col gap-1.5 ${
+                  className={`bench-panel-enter p-3 border-2 font-mono text-xs shadow-ll-slip flex flex-col gap-1.5 ${
                     isError
                       ? 'bg-destructive/10 border-destructive text-destructive'
                       : isWarning
@@ -118,7 +118,7 @@ export function SafetyChecks() {
 
         {/* Dialect Compatibility Badges Grid */}
         {badges.length > 0 && (
-          <div className="p-3 bg-paper border-2 border-border flex flex-col gap-2">
+          <div className="p-3 bg-paper border-[1.5px] border-border rounded-[4px] flex flex-col gap-2">
             <span className="font-mono text-[11px] font-semibold text-muted-foreground block">
               Engine compatibility
             </span>
@@ -127,7 +127,7 @@ export function SafetyChecks() {
                 <div
                   key={idx}
                   data-testid={b.ok ? 'badge-ok' : 'badge-bad'}
-                  className="flex items-center justify-between bg-card border-2 border-border p-2 font-mono text-xs"
+                  className="flex items-center justify-between bg-card border-[1.5px] border-border rounded-[4px] p-2 font-mono text-xs"
                 >
                   <span className="font-medium text-foreground">{b.label}</span>
                   <span

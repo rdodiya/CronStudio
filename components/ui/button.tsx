@@ -5,20 +5,20 @@ import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from '@/lib/utils';
 
 const buttonVariants = cva(
-  'inline-flex items-center justify-center gap-2 whitespace-nowrap text-xs font-semibold bench-btn focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-3.5 [&_svg]:shrink-0 border-2 border-border',
+  'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-[3px] text-xs font-bold bench-btn focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-3.5 [&_svg]:shrink-0 border-[1.5px] border-border',
   {
     variants: {
       variant: {
         default:
-          'bg-primary text-primary-foreground border-border shadow-[2px_2px_0px_var(--border)] hover:brightness-95',
+          'bg-primary text-primary-foreground border-border shadow-ll-slip hover:brightness-95',
         destructive:
-          'bg-destructive text-destructive-foreground border-destructive shadow-[2px_2px_0px_var(--border)] hover:brightness-95',
+          'bg-destructive text-destructive-foreground border-destructive shadow-ll-slip hover:brightness-95',
         outline:
-          'border-border bg-card text-foreground shadow-[2px_2px_0px_var(--border)] hover:bg-muted',
+          'border-border bg-card text-foreground shadow-ll-slip hover:bg-muted',
         secondary:
-          'bg-secondary text-secondary-foreground border-border shadow-[2px_2px_0px_var(--border)] hover:brightness-95',
-        ghost: 'border-transparent hover:bg-muted hover:border-border',
-        link: 'border-transparent text-primary-ink underline-offset-4 hover:underline',
+          'bg-secondary text-secondary-foreground border-border shadow-ll-slip hover:brightness-95',
+        ghost: 'border-transparent shadow-none hover:bg-muted hover:border-border/50',
+        link: 'border-transparent shadow-none text-ink-you underline-offset-4 hover:underline',
       },
       size: {
         default: 'h-8 px-3 py-1',

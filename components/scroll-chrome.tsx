@@ -99,7 +99,7 @@ export function ScrollChrome() {
           onClick={() => scrollToPos(0)}
           aria-label="Scroll to top"
           title="Scroll to top"
-          className={`bench-scroll-btn bench-btn h-9 w-9 bg-card hover:bg-primary hover:text-primary-foreground border-2 border-border shadow-[2px_2px_0px_var(--border)] flex items-center justify-center ${
+          className={`bench-scroll-btn bench-btn h-9 w-9 bg-card hover:bg-primary hover:text-primary-foreground border-[1.5px] border-border rounded-[4px] shadow-ll-slip flex items-center justify-center ${
             showUp
               ? 'opacity-100 translate-y-0 pointer-events-auto'
               : 'opacity-0 translate-y-2 pointer-events-none'
@@ -113,7 +113,7 @@ export function ScrollChrome() {
           onClick={() => scrollToPos(document.documentElement.scrollHeight)}
           aria-label="Scroll to bottom"
           title="Scroll to bottom"
-          className={`bench-scroll-btn bench-btn h-9 w-9 bg-card hover:bg-primary hover:text-primary-foreground border-2 border-border shadow-[2px_2px_0px_var(--border)] flex items-center justify-center ${
+          className={`bench-scroll-btn bench-btn h-9 w-9 bg-card hover:bg-primary hover:text-primary-foreground border-[1.5px] border-border rounded-[4px] shadow-ll-slip flex items-center justify-center ${
             showDown
               ? 'opacity-100 translate-y-0 pointer-events-auto'
               : 'opacity-0 -translate-y-2 pointer-events-none'

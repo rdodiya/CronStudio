@@ -60,7 +60,7 @@ export function CopyButton({
             ? 'Copy failed'
             : `Copy ${label}`
         }
-        className={`inline-flex items-center gap-1.5 font-mono font-semibold border-2 border-border shadow-[2px_2px_0px_var(--border)] bench-btn ${
+        className={`inline-flex items-center gap-1.5 font-mono font-semibold border-[1.5px] border-border rounded-[4px] shadow-ll-slip bench-btn ${
           big ? 'px-3.5 py-1.5 text-sm' : 'px-2.5 py-1 text-xs'
         } ${
           status === 'copied'

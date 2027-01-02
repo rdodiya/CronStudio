@@ -2,146 +2,392 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Looseleaf hand-drawn typeface: Kevin Sans */
+@font-face {
+  font-family: "Kevin Sans";
+  src: url("/fonts/KevinSans-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Kevin Sans";
+  src: url("/fonts/KevinSans-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
 @layer base {
   :root {
-    /* Neo-brutalist drafting-paper light theme tokens */
-    --background: #f4f3ef;
-    --foreground: #09090b;
+    color-scheme: light;
 
-    --card: #ffffff;
-    --card-foreground: #09090b;
+    /* Looseleaf core palette */
+    --ll-desk: #a8c8bb;
+    --ll-desk-deep: #93b4a7;
+    --ll-paper: #f8f5ee;
+    --ll-paper-shade: #ece6da;
+    --ll-slip: #fbf8f1;
+    --ll-card: #fbf6e9;
+    --ll-graph: #f4f7ef;
+    --ll-kraft: #dcc8a3;
+    --ll-pad: #f8f2de;
 
-    --popover: #ffffff;
-    --popover-foreground: #09090b;
+    --ll-rule-blue: #8fb0d4;
+    --ll-rule-red: #d9776a;
+    --ll-pad-rule: #b2c3dc;
 
-    /* Primary: Electric Lime (fill) + accessible dark olive-lime (text on light) */
-    --primary: #ccff00;
-    --primary-foreground: #09090b;
-    --primary-ink: #3f5d00;
+    --ll-sticky-yellow: #f7e38a;
+    --ll-sticky-green: #cfe6a8;
+    --ll-sticky-orange: #f7c08e;
+    --ll-sticky-pink: #f6b8b0;
+    --ll-sticky-blue: #bcd8f0;
 
-    /* Secondary: Safety Amber (fill) + accessible dark amber (text on light) */
-    --secondary: #facc15;
-    --secondary-foreground: #09090b;
-    --secondary-ink: #7a4b00;
+    --ll-ink: #2a2420;
+    --ll-ink-soft: #4a423b;
+    --ll-ink-muted: #564f47;
+    --ll-ink-you: #2c4f9e;
+    --ll-pencil: #6b6660;
+    --ll-pencil-text: #5a554e;
+    --ll-pencil-mark: #8e887f;
+    --ll-red: #c2412d;
+    --ll-green: #3b7a4b;
+    --ll-marker: #df6b3c;
+    --ll-orange-text: #a4502a;
+    --ll-hi: #f8dc4c;
+    --ll-hi-deep: #8b6906;
+    --ll-focus: #2c4f9e;
 
-    /* Tertiary: Terminal Cyan (fill) + accessible deep cyan (text on light) */
-    --tertiary: #06b6d4;
-    --tertiary-foreground: #09090b;
-    --tertiary-ink: #0e5a6d;
+    --ll-tape: rgba(246, 244, 236, 0.62);
+    --ll-tape-edge: rgba(140, 135, 120, 0.38);
+    --ll-shade: 58 44 30;
+    --ll-shadow-k: 1;
 
-    --muted: #ebe8e0;
-    --muted-foreground: #4a4a52;
+    --ll-shadow-slip: 0 1px 1px rgb(var(--ll-shade) / 0.2), 0 4px 8px -3px rgb(var(--ll-shade) / 0.18);
+    --ll-shadow-card: 0 1px 1.5px rgb(var(--ll-shade) / 0.2), 0 6px 12px -5px rgb(var(--ll-shade) / 0.22);
+    --ll-shadow-paper: 0 1px 1.5px rgb(var(--ll-shade) / 0.2), 0 3px 6px -1px rgb(var(--ll-shade) / 0.1), 0 12px 22px -8px rgb(var(--ll-shade) / 0.2);
+    --ll-shadow-sticky: 0 1px 1px rgb(var(--ll-shade) / 0.2), 0 9px 12px -7px rgb(var(--ll-shade) / 0.32);
 
-    --accent: #ebe8e0;
-    --accent-foreground: #09090b;
+    /* Semantic aliases onto CronStudio tokens */
+    --background: var(--ll-desk);
+    --foreground: var(--ll-ink);
 
-    --destructive: #e11d48;
-    --destructive-foreground: #ffffff;
+    --card: var(--ll-paper);
+    --card-foreground: var(--ll-ink);
 
-    --border: #09090b;
-    --input: #09090b;
-    --ring: #3f5d00;
+    --popover: var(--ll-slip);
+    --popover-foreground: var(--ll-ink);
 
-    --paper: #eeece6;
-    --paper-dark: #e4e1d8;
-    --terminal-black: #09090b;
-    --signal-green: #15803d;
+    /* Primary: Terracotta Marker */
+    --primary: var(--ll-marker);
+    --primary-foreground: #fffdf8;
+    --primary-ink: var(--ll-orange-text);
 
-    --radius: 0px;
+    /* Secondary: Sunny Highlighter Yellow */
+    --secondary: var(--ll-hi);
+    --secondary-foreground: var(--ll-ink);
+    --secondary-ink: var(--ll-hi-deep);
 
-    /* Motion tokens: single calibrated ease-out curve */
-    --ease-bench: cubic-bezier(0.16, 1, 0.3, 1);
-    --dur-press: 120ms;
-    --dur-state: 180ms;
-    --dur-enter: 340ms;
-    --dur-focal: 480ms;
+    /* Tertiary: Ballpoint Blue */
+    --tertiary: #4a7bd0;
+    --tertiary-foreground: #fffdf8;
+    --tertiary-ink: var(--ll-ink-you);
+
+    --muted: var(--ll-paper-shade);
+    --muted-foreground: var(--ll-ink-muted);
+
+    --accent: var(--ll-sticky-yellow);
+    --accent-foreground: var(--ll-ink);
+
+    --destructive: var(--ll-red);
+    --destructive-foreground: var(--ll-slip);
+
+    --border: var(--ll-ink);
+    --input: var(--ll-pencil-mark);
+    --ring: var(--ll-focus);
+
+    --paper: var(--ll-slip);
+    --paper-dark: var(--ll-paper-shade);
+    --terminal-black: #2a2420;
+    --signal-green: var(--ll-green);
+
+    --radius: 3px;
+
+    /* Motion tokens */
+    --ease-bench: cubic-bezier(0.2, 0.9, 0.25, 1.12);
+    --dur-press: 100ms;
+    --dur-state: 160ms;
+    --dur-enter: 300ms;
+    --dur-focal: 420ms;
   }
 
   .dark {
-    /* Neo-brutalist instrument-chassis dark theme tokens */
-    --background: #0c0c0e;
-    --foreground: #f4f3ef;
+    color-scheme: dark;
 
-    --card: #151518;
-    --card-foreground: #f4f3ef;
+    /* Harmonized dark desk drafting-night theme */
+    --ll-desk: #22302b;
+    --ll-desk-deep: #1a2622;
+    --ll-paper: #2b2723;
+    --ll-paper-shade: #231f1b;
+    --ll-slip: #322d28;
+    --ll-card: #302b25;
+    --ll-graph: #242e28;
+    --ll-kraft: #4a3f32;
+    --ll-pad: #2f2b22;
 
-    --popover: #1b1b1f;
-    --popover-foreground: #f4f3ef;
+    --ll-rule-blue: rgba(143, 176, 212, 0.22);
+    --ll-rule-red: rgba(217, 119, 106, 0.42);
+    --ll-pad-rule: rgba(178, 195, 220, 0.22);
 
-    /* Primary: Electric Lime */
-    --primary: #ccff00;
-    --primary-foreground: #09090b;
-    --primary-ink: #ccff00;
+    --ll-sticky-yellow: #594f26;
+    --ll-sticky-green: #334a2e;
+    --ll-sticky-orange: #5e3f27;
+    --ll-sticky-pink: #57312e;
+    --ll-sticky-blue: #293e52;
 
-    /* Secondary: Safety Amber */
-    --secondary: #facc15;
-    --secondary-foreground: #09090b;
-    --secondary-ink: #facc15;
+    --ll-ink: #f3ede2;
+    --ll-ink-soft: #d7cec0;
+    --ll-ink-muted: #b7ae9f;
+    --ll-ink-you: #8eb4f8;
+    --ll-pencil: #a89f92;
+    --ll-pencil-text: #a89f92;
+    --ll-pencil-mark: #696158;
+    --ll-red: #e56d5c;
+    --ll-green: #72bd85;
+    --ll-marker: #e37b4d;
+    --ll-orange-text: #f09e75;
+    --ll-hi: #d4b644;
+    --ll-hi-deep: #f0d771;
+    --ll-focus: #8eb4f8;
 
-    /* Tertiary: Terminal Cyan */
-    --tertiary: #22d3ee;
-    --tertiary-foreground: #09090b;
-    --tertiary-ink: #22d3ee;
+    --ll-tape: rgba(214, 206, 190, 0.2);
+    --ll-tape-edge: rgba(255, 248, 232, 0.16);
+    --ll-shade: 8 10 9;
 
-    --muted: #202025;
-    --muted-foreground: #a5a5ae;
+    --ll-shadow-slip: 0 1px 2px rgb(var(--ll-shade) / 0.42), 0 4px 10px -2px rgb(var(--ll-shade) / 0.36);
+    --ll-shadow-card: 0 1px 2px rgb(var(--ll-shade) / 0.45), 0 8px 16px -4px rgb(var(--ll-shade) / 0.4);
+    --ll-shadow-paper: 0 2px 3px rgb(var(--ll-shade) / 0.48), 0 14px 26px -8px rgb(var(--ll-shade) / 0.44);
+    --ll-shadow-sticky: 0 1px 2px rgb(var(--ll-shade) / 0.45), 0 10px 14px -6px rgb(var(--ll-shade) / 0.5);
 
-    --accent: #27272d;
-    --accent-foreground: #f4f3ef;
+    --background: var(--ll-desk);
+    --foreground: var(--ll-ink);
 
-    --destructive: #f43f5e;
-    --destructive-foreground: #09090b;
+    --card: var(--ll-paper);
+    --card-foreground: var(--ll-ink);
 
-    --border: #4a4a55;
-    --input: #4a4a55;
-    --ring: #ccff00;
+    --popover: var(--ll-slip);
+    --popover-foreground: var(--ll-ink);
 
-    --paper: #19191d;
-    --paper-dark: #101013;
-    --terminal-black: #050506;
-    --signal-green: #22c55e;
+    --primary: var(--ll-marker);
+    --primary-foreground: #1d1612;
+    --primary-ink: var(--ll-orange-text);
 
-    --radius: 0px;
+    --secondary: var(--ll-hi);
+    --secondary-foreground: #1d1612;
+    --secondary-ink: var(--ll-hi-deep);
+
+    --tertiary: #6ca0ee;
+    --tertiary-foreground: #141a24;
+    --tertiary-ink: var(--ll-ink-you);
+
+    --muted: var(--ll-paper-shade);
+    --muted-foreground: var(--ll-ink-muted);
+
+    --accent: var(--ll-sticky-yellow);
+    --accent-foreground: var(--ll-ink);
+
+    --destructive: var(--ll-red);
+    --destructive-foreground: #1f1412;
+
+    --border: var(--ll-pencil-mark);
+    --input: var(--ll-pencil-mark);
+    --ring: var(--ll-focus);
+
+    --paper: var(--ll-slip);
+    --paper-dark: var(--ll-paper-shade);
+    --terminal-black: #171411;
+    --signal-green: var(--ll-green);
+
+    --radius: 3px;
   }
 }
 
 @layer base {
-  * {
-    border-radius: 0px !important;
-  }
-
   html {
     scroll-behavior: smooth;
-    scrollbar-color: var(--border) var(--paper-dark);
+    scrollbar-color: var(--ll-pencil-mark) var(--ll-desk-deep);
     scrollbar-width: thin;
   }
 
   body {
-    background-color: var(--background);
+    background-color: var(--ll-desk);
+    background-image:
+      radial-gradient(ellipse 120% 100% at 50% 40%, transparent 55%, rgb(var(--ll-shade) / 0.08)),
+      repeating-linear-gradient(
+        0deg,
+        rgba(255, 255, 255, 0.025) 0px,
+        rgba(255, 255, 255, 0.025) 1px,
+        transparent 1px,
+        transparent 3px
+      ),
+      repeating-linear-gradient(
+        90deg,
+        rgba(0, 0, 0, 0.015) 0px,
+        rgba(0, 0, 0, 0.015) 1px,
+        transparent 1px,
+        transparent 3px
+      );
+    background-attachment: fixed;
     color: var(--foreground);
-    font-family: var(--font-geist-sans), system-ui, sans-serif;
-    caret-color: var(--primary-ink);
+    font-family: "Kevin Sans", var(--font-geist-sans), system-ui, sans-serif;
+    caret-color: var(--ll-ink-you);
     text-underline-offset: 3px;
   }
 
   ::selection {
-    background-color: var(--primary);
-    color: var(--primary-foreground);
+    background-color: color-mix(in srgb, var(--ll-hi) 68%, transparent);
+    color: var(--ll-ink);
   }
 
-  /* Clear keyboard focus rings across all interactive surfaces */
+  /* Clear blue ballpoint focus rings */
   :is(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
     outline: 2px solid var(--ring);
     outline-offset: 2px;
   }
 }
 
-/* Tactile neo-brutalist mechanical control transitions */
+/* Looseleaf stationery surfaces & tactile controls */
 @layer components {
+  /* Classic looseleaf ruled notebook sheet */
+  .ll-ruled {
+    background-color: var(--ll-paper);
+    background-image:
+      linear-gradient(90deg, transparent 28px, color-mix(in srgb, var(--ll-rule-red) 55%, transparent) 28px, color-mix(in srgb, var(--ll-rule-red) 55%, transparent) 29.5px, transparent 29.5px),
+      repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 27px,
+        color-mix(in srgb, var(--ll-rule-blue) 42%, transparent) 27px,
+        color-mix(in srgb, var(--ll-rule-blue) 42%, transparent) 28px
+      );
+    box-shadow: var(--ll-shadow-paper);
+  }
+
+  /* Green-tinted graph paper card */
+  .ll-graph {
+    background-color: var(--ll-graph);
+    background-image:
+      linear-gradient(to right, color-mix(in srgb, var(--ll-rule-blue) 26%, transparent) 1px, transparent 1px),
+      linear-gradient(to bottom, color-mix(in srgb, var(--ll-rule-blue) 26%, transparent) 1px, transparent 1px);
+    background-size: 16px 16px;
+    box-shadow: var(--ll-shadow-card);
+  }
+
+  /* Translucent masking tape accent */
+  .ll-tape-strip {
+    position: relative;
+  }
+  .ll-tape-strip::before,
+  .ll-tape-strip::after {
+    content: "";
+    position: absolute;
+    width: 58px;
+    height: 16px;
+    background: var(--ll-tape);
+    border: 1px solid var(--ll-tape-edge);
+    box-shadow: 0 1px 2px rgb(var(--ll-shade) / 0.12);
+    pointer-events: none;
+    z-index: 10;
+  }
+  .ll-tape-strip::before {
+    top: -8px;
+    left: 18px;
+    transform: rotate(-18deg);
+  }
+  .ll-tape-strip::after {
+    top: -8px;
+    right: 18px;
+    transform: rotate(15deg);
+  }
+
+  .ll-tape-top {
+    position: relative;
+  }
+  .ll-tape-top::before {
+    content: "";
+    position: absolute;
+    top: -8px;
+    left: 50%;
+    width: 52px;
+    height: 15px;
+    transform: translateX(-50%) rotate(-1.5deg);
+    background: var(--ll-tape);
+    border: 1px solid var(--ll-tape-edge);
+    box-shadow: 0 1px 2px rgb(var(--ll-shade) / 0.12);
+    pointer-events: none;
+    z-index: 10;
+  }
+
+  /* Pastel sticky notes */
+  .ll-sticky-yellow {
+    background-color: var(--ll-sticky-yellow);
+    background-image: linear-gradient(to bottom, rgba(255, 252, 235, 0.2), transparent 32%, rgba(120, 92, 20, 0.06));
+    box-shadow: var(--ll-shadow-sticky);
+  }
+  .ll-sticky-green {
+    background-color: var(--ll-sticky-green);
+    background-image: linear-gradient(to bottom, rgba(255, 252, 235, 0.18), transparent 32%, rgba(45, 92, 40, 0.06));
+    box-shadow: var(--ll-shadow-sticky);
+  }
+  .ll-sticky-blue {
+    background-color: var(--ll-sticky-blue);
+    background-image: linear-gradient(to bottom, rgba(255, 252, 235, 0.18), transparent 32%, rgba(30, 62, 110, 0.06));
+    box-shadow: var(--ll-shadow-sticky);
+  }
+  .ll-sticky-orange {
+    background-color: var(--ll-sticky-orange);
+    background-image: linear-gradient(to bottom, rgba(255, 252, 235, 0.18), transparent 32%, rgba(140, 65, 20, 0.06));
+    box-shadow: var(--ll-shadow-sticky);
+  }
+
+  /* Sunny yellow highlighter marker swipe */
+  .ll-highlight {
+    background-image: linear-gradient(
+      180deg,
+      transparent 48%,
+      color-mix(in srgb, var(--ll-hi) 86%, transparent) 48%,
+      color-mix(in srgb, var(--ll-hi) 86%, transparent) 95%,
+      transparent 95%
+    );
+    padding-inline: 0.12em;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+
+  .ll-highlight-full {
+    background-color: color-mix(in srgb, var(--ll-hi) 76%, transparent);
+    border-radius: 3px;
+    padding-inline: 0.25em;
+    padding-block: 0.04em;
+  }
+
+  /* Rubber stamp badge */
+  .ll-stamp {
+    border-style: double;
+    border-width: 4px;
+    transform: rotate(-2deg);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    font-weight: 700;
+  }
+
+  /* Existing workbench motion/interaction hooks preserved */
   .bench-card {
     transition:
       background-color var(--dur-state) var(--ease-bench),
-      border-color var(--dur-state) var(--ease-bench);
+      border-color var(--dur-state) var(--ease-bench),
+      box-shadow var(--dur-state) var(--ease-bench);
   }
 
   .bench-btn {
@@ -154,31 +400,27 @@
   }
 
   .bench-btn:hover:not(:disabled) {
-    transform: translate(-1px, -1px);
+    transform: translateY(-1px) rotate(-0.4deg);
   }
 
   .bench-btn:active:not(:disabled) {
-    transform: translate(1px, 1px);
+    transform: translateY(1px);
     box-shadow: none;
   }
 
-  /* Panel / tab swap cross-fade */
   .bench-panel-enter {
     opacity: 1;
   }
 
-  /* Staggered landing entrance (always visible by default if reduced motion or no-JS) */
   .bench-enter {
     opacity: 1;
   }
 
-  /* Timeline tick bar entrance from baseline */
   .bench-bar {
     transform-box: fill-box;
     transform-origin: center bottom;
   }
 
-  /* Calendar active cell highlight */
   .bench-cell {
     transition:
       background-color var(--dur-state) var(--ease-bench),
@@ -186,19 +428,16 @@
       border-color var(--dur-state) var(--ease-bench);
   }
 
-  /* Status indicator subtle rail transition */
   .bench-row {
     transition: background-color var(--dur-press) var(--ease-bench);
   }
 
-  /* Scroll progress rail across top edge of viewport */
   .bench-scroll-rail {
     transform-origin: left center;
     transform: scaleX(var(--scroll-progress, 0));
     will-change: transform;
   }
 
-  /* Floating scroll up/down dock */
   .bench-scroll-btn {
     transition:
       opacity var(--dur-state) var(--ease-bench),
@@ -207,14 +446,12 @@
       box-shadow var(--dur-press) var(--ease-bench);
   }
 
-  /* Neutral skeleton placeholder blocks */
   .bench-skeleton {
     background-color: var(--paper-dark);
     position: relative;
     overflow: hidden;
   }
 
-  /* Stepped logic-analyzer loader bars */
   .bench-loader-bar {
     opacity: 0.35;
   }
@@ -367,7 +604,6 @@
     animation-delay: calc(var(--step-i, 0) * 100ms);
   }
 
-  /* Native scroll progress rail */
   @supports (animation-timeline: scroll()) {
     .bench-scroll-rail {
       animation: benchScrollProgress linear both;
@@ -375,7 +611,6 @@
     }
   }
 
-  /* Bidirectional scroll-up & scroll-down entry/exit motion */
   @supports ((animation-timeline: view()) and (animation-range: entry)) {
     .bench-scroll-reveal {
       animation: benchScrollEntryExit linear both;
@@ -399,15 +634,16 @@
   }
 }
 
-/* Crisp technical scrollbars */
+/* Warm pencil scrollbars */
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 8px;
+  height: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: var(--paper-dark);
-  border: 1px solid var(--border);
+  background: var(--ll-desk-deep);
 }
 ::-webkit-scrollbar-thumb {
-  background: var(--border);
+  background: var(--ll-pencil-mark);
+  border-radius: 4px;
+  border: 2px solid var(--ll-desk-deep);
 }

@@ -11,7 +11,7 @@ export function BenchLoader({ label = 'Computing schedule', compact = false }: B
       role="status"
       aria-live="polite"
       data-testid="bench-loader"
-      className={`inline-flex items-center gap-3 border-2 border-border bg-card shadow-[3px_3px_0px_var(--border)] font-mono ${
+      className={`inline-flex items-center gap-3 border-[1.5px] border-border rounded-[4px] bg-card shadow-ll-card font-mono ${
         compact ? 'px-3 py-2 text-[11px]' : 'px-5 py-3.5 text-xs'
       }`}
     >

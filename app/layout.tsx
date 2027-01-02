@@ -21,8 +21,8 @@ const geistMono = localFont({
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#f4f3ef' },
-    { media: '(prefers-color-scheme: dark)', color: '#0c0c0e' },
+    { media: '(prefers-color-scheme: light)', color: '#a8c8bb' },
+    { media: '(prefers-color-scheme: dark)', color: '#22302b' },
   ],
 };
 

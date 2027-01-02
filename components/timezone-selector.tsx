@@ -15,7 +15,7 @@ export function TimezoneSelector() {
   };
 
   return (
-    <div className="flex items-center bg-card border-2 border-border shadow-[2px_2px_0px_var(--border)] px-2.5 py-1.5">
+    <div className="flex items-center bg-card border-[1.5px] border-border rounded-[4px] shadow-ll-slip px-2.5 py-1.5">
       <label
         htmlFor="timezone-selector"
         className="font-mono text-[11px] font-semibold text-muted-foreground mr-2 shrink-0 select-none"

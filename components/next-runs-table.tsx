@@ -22,9 +22,9 @@ export function NextRunsTable() {
   };
 
   return (
-    <div className="flex flex-col border-2 border-border bg-card shadow-[4px_4px_0px_var(--border)]">
+    <div className="flex flex-col border-[1.5px] border-border rounded-[4px] bg-card shadow-ll-paper">
       {/* Header */}
-      <div className="p-3 border-b-2 border-border bg-paper flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+      <div className="p-3 border-b-[1.5px] border-border/70 bg-paper flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <ReceiptText className="w-4 h-4 text-foreground" strokeWidth={1.75} />
           <h2 className="font-mono text-xs font-bold text-foreground tabular-nums">
@@ -72,7 +72,7 @@ export function NextRunsTable() {
       ) : (
         <div className="max-h-[380px] overflow-y-auto overflow-x-auto">
           <table className="w-full text-left border-collapse font-mono text-[11px]">
-            <thead className="sticky top-0 bg-paper-dark text-foreground z-10 border-b-2 border-border">
+            <thead className="sticky top-0 bg-paper-dark text-foreground z-10 border-b-[1.5px] border-border/70">
               <tr>
                 <th className="py-2.5 px-2.5 border-r border-border/40 w-10 text-center font-semibold">
                   #
